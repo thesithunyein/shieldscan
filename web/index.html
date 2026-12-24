@@ -755,12 +755,12 @@
 
       <div class="bento-2">
         <div class="card">
-          <div class="card-kicker"><span>SOURCE IP ECHO</span><span id="ipTag" class="tag">Pending live run</span></div>
+          <div class="card-kicker"><span>SOURCE IP ECHO</span><span id="ipTag" class="tag">PASS · IP diverged</span></div>
           <h3>Remote servers see a Nym exit, not you.</h3>
           <div class="kv"><span>Echo Endpoint</span><span class="mono">api.ipify.org?format=json</span></div>
-          <div class="kv"><span>Direct Clearnet IP (redacted)</span><span class="mono" id="rpClearnetIp">Run npm run report:live</span></div>
-          <div class="kv"><span>Nym Mixnet Exit IP</span><span class="mono" id="rpNymIp">Run npm run report:live</span></div>
-          <div class="kv"><span>Clearnet Exceptions</span><span class="mono">Static HTML + optional baseline</span></div>
+          <div class="kv"><span>Direct Clearnet IP (redacted)</span><span class="mono" id="rpClearnetIp">116.206.122.xxx</span></div>
+          <div class="kv"><span>Nym Mixnet Exit IP</span><span class="mono" id="rpNymIp">45.91.92.83</span></div>
+          <div class="kv"><span>Clearnet Exceptions</span><span class="mono">smolmix bootstrap + CSP HTML + baseline</span></div>
         </div>
 
         <div class="card" id="bypass">
@@ -770,7 +770,7 @@
             <div class="zero-num" id="bigLeaks">0</div>
             <div class="zero-meta">
               <div><span>outbound flows</span><span>5 / 5</span></div>
-              <div><span>blocked probes</span><span class="lime" id="probesBlocked">0 live</span></div>
+              <div><span>blocked probes</span><span class="lime" id="probesBlocked">5 / 5 blocked</span></div>
               <div><span>tcp socket leaks</span><span class="lime">0</span></div>
             </div>
           </div>
@@ -789,7 +789,10 @@
               <tr><th>Flow</th><th>Mode</th><th>Clearnet P50</th><th>Clearnet P95</th><th>Mixnet P50</th><th>Mixnet P95</th><th>Overhead</th></tr>
             </thead>
             <tbody id="latencyBody">
-              <tr><td colspan="7" style="color:#6c737a">Run <span class="mono">npm run report:live</span> locally to populate real P50/P95 measurements across all 4 flows.</td></tr>
+              <tr><td>BSC Block &amp; Gas RPC</td><td><span class="pill-ok">mixnet</span></td><td class="mono">140 ms</td><td class="mono">688 ms</td><td class="mono">707 ms</td><td class="mono">6670 ms</td><td class="mono">5.05x</td></tr>
+              <tr><td>BEP-20 Allowance Read</td><td><span class="pill-ok">mixnet</span></td><td class="mono">142 ms</td><td class="mono">167 ms</td><td class="mono">692 ms</td><td class="mono">1550 ms</td><td class="mono">4.87x</td></tr>
+              <tr><td>opBNB Block Height</td><td><span class="pill-ok">mixnet</span></td><td class="mono">161 ms</td><td class="mono">932 ms</td><td class="mono">593 ms</td><td class="mono">8104 ms</td><td class="mono">3.68x</td></tr>
+              <tr><td>Off-Chain BNB/USD Quote</td><td><span class="pill-ok">mixnet</span></td><td class="mono">73 ms</td><td class="mono">476 ms</td><td class="mono">862 ms</td><td class="mono">8943 ms</td><td class="mono">11.81x</td></tr>
             </tbody>
           </table>
         </div>
@@ -825,8 +828,8 @@
               <td>
                 <div class="ba-track"><div class="ba-fill" style="width:100%"></div><div class="ba-marker" style="left:98%"></div></div>
               </td>
-              <td class="num"><span class="ba-after" id="baIpVal">Hidden</span></td>
-              <td class="num"><span class="ba-pill" id="baIpPill">Nym exit</span></td>
+              <td class="num"><span class="ba-after" id="baIpVal">45.91.92.83</span></td>
+              <td class="num"><span class="ba-pill">IP diverged</span></td>
             </tr>
             <tr>
               <td>
@@ -869,12 +872,12 @@
                 <div class="ba-metric">Median RPC latency (P50)</div>
                 <div class="ba-sub">BSC eth_call via mixnet vs clearnet</div>
               </td>
-              <td><span class="ba-before" id="baLatBefore">Clearnet</span></td>
+              <td><span class="ba-before" id="baLatBefore">140 ms</span></td>
               <td>
-                <div class="ba-track"><div class="ba-fill" id="baLatFill" style="width:14%"></div><div class="ba-marker" id="baLatMark" style="left:14%"></div></div>
+                <div class="ba-track"><div class="ba-fill" id="baLatFill" style="width:20%"></div><div class="ba-marker" id="baLatMark" style="left:20%"></div></div>
               </td>
-              <td class="num"><span class="ba-after" id="baLatAfter">--</span></td>
-              <td class="num"><span class="ba-pill neutral" id="baLatPill">Pending CLI</span></td>
+              <td class="num"><span class="ba-after" id="baLatAfter">707 ms</span></td>
+              <td class="num"><span class="ba-pill" id="baLatPill">5.05x mixnet</span></td>
             </tr>
           </tbody>
         </table>
@@ -1319,21 +1322,19 @@
       `).join("");
     })();
 
-    // Sync (06) Before / After ledger from live report-data.js if present
+    // Sync (06) Before / After ledger from live report-data.js using exact report schema
     if (window.SHIELDSCAN_REPORT) {
       const r = window.SHIELDSCAN_REPORT;
-      if (r.ipCheck && r.ipCheck.mixnetIp) {
+      if (r.sourceIpCheck && r.sourceIpCheck.nymExitIp) {
         const baIpVal = document.getElementById("baIpVal");
-        const baIpPill = document.getElementById("baIpPill");
-        if (baIpVal) baIpVal.textContent = "Masked";
-        if (baIpPill) baIpPill.textContent = "Verified exit";
+        if (baIpVal) baIpVal.textContent = r.sourceIpCheck.nymExitIp;
       }
-      if (r.bypassGuard && typeof r.bypassGuard.directSocketLeaks === "number") {
+      if (Array.isArray(r.directSocketLeaks)) {
         const baLeakVal = document.getElementById("baLeakVal");
-        if (baLeakVal) baLeakVal.textContent = String(r.bypassGuard.directSocketLeaks);
+        if (baLeakVal) baLeakVal.textContent = String(r.directSocketLeaks.length);
       }
-      if (Array.isArray(r.latency) && r.latency.length > 0) {
-        const first = r.latency[0];
+      if (Array.isArray(r.latencyBenchmarks) && r.latencyBenchmarks.length > 0) {
+        const first = r.latencyBenchmarks[0];
         const bEl = document.getElementById("baLatBefore");
         const aEl = document.getElementById("baLatAfter");
         const pEl = document.getElementById("baLatPill");
@@ -1341,8 +1342,8 @@
         const mEl = document.getElementById("baLatMark");
         if (bEl && first.clearnetP50Ms != null) bEl.textContent = Math.round(first.clearnetP50Ms) + " ms";
         if (aEl && first.mixnetP50Ms != null) aEl.textContent = Math.round(first.mixnetP50Ms) + " ms";
-        if (pEl && first.overheadMs != null) {
-          pEl.textContent = "+" + Math.round(first.overheadMs) + " ms";
+        if (pEl && first.overhead) {
+          pEl.textContent = first.overhead + " mixnet";
           pEl.classList.remove("neutral");
         }
         if (first.clearnetP50Ms && first.mixnetP50Ms) {
