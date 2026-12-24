@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test test/bypass-guard.test.ts",
     "scan": "node --experimental-strip-types src/cli.ts scan",
     "report:live": "node --experimental-strip-types src/cli.ts report --samples 5 --allow-direct-baseline --redact-clearnet-ip",
-    "verify:bypass": "node --experimental-strip-types src/cli.ts bypass"
+    "verify:bypass": "node --experimental-strip-types src/cli.ts bypass",
+    "revoke:testnet": "node --experimental-strip-types src/cli.ts revoke-testnet"
   },
   "dependencies": {
     "@nymproject/mix-fetch": "3.1.2",
