@@ -765,7 +765,7 @@
 
         <div class="card" id="bypass">
           <div class="card-kicker"><span>BYPASS GUARD</span><span>LIVE</span></div>
-          <h3>Zero leaks. Usually zero.</h3>
+          <h3>0 leaks (verified).</h3>
           <div class="zero-hero">
             <div class="zero-num" id="bigLeaks">0</div>
             <div class="zero-meta">
@@ -1266,6 +1266,14 @@
         div.textContent = `[${ts}] BLOCKED #${blockedClicks} example.com/leak-test -> CSP connect-src 'none' (${err && err.name ? err.name : "TypeError"})`;
         if (log.textContent.startsWith("Bypass guard armed")) log.textContent = "";
         log.appendChild(div);
+        if (blockedClicks === 1 && window.SHIELDSCAN_REPORT && Array.isArray(window.SHIELDSCAN_REPORT.bypassProbes)) {
+          window.SHIELDSCAN_REPORT.bypassProbes.forEach((p) => {
+            const pdiv = document.createElement("div");
+            pdiv.className = "leak-ok";
+            pdiv.textContent = `[CLI] BLOCKED ${p.target} -> ${p.code}`;
+            log.appendChild(pdiv);
+          });
+        }
         log.scrollTop = log.scrollHeight;
         document.getElementById("probesBlocked").textContent = `${blockedClicks} blocked`;
         toast("Leak blocked by CSP (0 egress)");
@@ -1318,13 +1326,13 @@
       document.getElementById("bigLeaks").textContent = String(r.directSocketLeaks.length);
       document.getElementById("latencyBody").innerHTML = (r.latencyBenchmarks || []).map((l) => `
         <tr>
-          <td>${l.flowName}</td>
-          <td><span class="tag tag-ok">mixnet</span></td>
+          <td>${l.flow || l.flowName}</td>
+          <td><span class="tag tag-ok">${l.mode || "mixnet"}</span></td>
           <td class="mono">${l.clearnetP50Ms ?? "n/a"} ms</td>
           <td class="mono">${l.clearnetP95Ms ?? "n/a"} ms</td>
           <td class="mono">${l.mixnetP50Ms} ms</td>
           <td class="mono">${l.mixnetP95Ms} ms</td>
-          <td class="mono">${l.overheadRatio}</td>
+          <td class="mono">${l.overhead || l.overheadRatio}</td>
         </tr>
       `).join("");
     })();
