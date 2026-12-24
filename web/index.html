@@ -1199,7 +1199,7 @@
             return `<tr>
               <td><strong>${a.tokenSymbol}</strong></td>
               <td><div>${a.spenderName}</div><div class="mono" style="color:#6c737a;font-size:11px">${a.spenderAddress.slice(0, 8)}...${a.spenderAddress.slice(-6)}</div></td>
-              <td class="mono">${a.allowanceDisplay}</td>
+              <td class="mono">${a.allowanceDisplay ?? (a.unlimited ? "Unlimited (2^256-1)" : (a.rawAllowance ?? "0"))}</td>
               <td><span class="tag ${cls}">${lbl}</span></td>
               <td><button type="button" class="btn btn-sm" data-rt="${a.tokenAddress}" data-rs="${a.spenderAddress}">Revoke tx</button></td>
             </tr>`;
