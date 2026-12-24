@@ -67,8 +67,12 @@ export const OUTBOUND_FLOWS: FlowSpec[] = [
 
 export const CLEARNET_EXCEPTIONS = [
   {
+    host: "Nym API (smolmix gateway bootstrap)",
+    reason: "Initial topology and entry-gateway selection performed once by @nymproject/mix-tunnel before DualLayerBypassGuard is armed. Carries zero wallet addresses or BNB RPC payloads."
+  },
+  {
     host: "Static HTML Dashboard (web/index.html)",
-    reason: "Served with Content-Security-Policy: connect-src 'none'. Makes zero outbound runtime requests."
+    reason: "Served with Content-Security-Policy: default-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'none'; img-src 'self' data:. Makes zero outbound runtime requests."
   },
   {
     host: "Optional --allow-direct-baseline flag",

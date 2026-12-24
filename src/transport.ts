@@ -26,15 +26,39 @@ export class NymMixnetTransport {
 
   async connect(): Promise<void> {
     if (this.clientFetch) return;
-    const mod = (await import("@nymproject/mix-fetch")) as unknown as MixFetchModule;
+    const rawMod = (await import("@nymproject/mix-fetch")) as unknown as Record<string, unknown>;
+    const mod = (rawMod.default && typeof rawMod.default === "object"
+      ? { ...rawMod, ...(rawMod.default as Record<string, unknown>) }
+      : rawMod) as unknown as MixFetchModule & Record<string, unknown>;
+
     if (typeof mod.createMixFetch === "function") {
-      const handle = await mod.createMixFetch({
+      const handle = (await mod.createMixFetch({
         forceTls: true,
         coverTraffic: true
-      });
-      this.clientFetch = handle.mixFetch;
-      this.disconnectFn = handle.disconnect;
-      return;
+      })) as unknown;
+
+      if (typeof handle === "function") {
+        this.clientFetch = handle as typeof fetch;
+        return;
+      }
+      if (handle && typeof handle === "object") {
+        const obj = handle as Record<string, unknown>;
+        const fn = obj.mixFetch ?? obj.fetch ?? obj.request;
+        if (typeof fn === "function") {
+          this.clientFetch = (fn as typeof fetch).bind(obj);
+          if (typeof obj.disconnect === "function") {
+            this.disconnectFn = (obj.disconnect as () => Promise<void>).bind(obj);
+          } else if (typeof obj.close === "function") {
+            this.disconnectFn = (obj.close as () => Promise<void>).bind(obj);
+          }
+          return;
+        }
+        throw new ShieldScanBypassError(
+          "MIXNET_INIT_FAILED",
+          "nym-mixnet",
+          `Unexpected createMixFetch() handle keys: ${Object.keys(obj).join(", ")}`
+        );
+      }
     }
     if (typeof mod.mixFetch === "function") {
       this.clientFetch = mod.mixFetch;
@@ -43,7 +67,7 @@ export class NymMixnetTransport {
     throw new ShieldScanBypassError(
       "MIXNET_INIT_FAILED",
       "nym-mixnet",
-      "Failed to initialize @nymproject/mix-fetch. Refusing to fall back to clearnet."
+      `Failed to initialize @nymproject/mix-fetch (module keys: ${Object.keys(rawMod).join(", ")}). Refusing to fall back to clearnet.`
     );
   }
 
