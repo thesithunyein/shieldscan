@@ -547,7 +547,11 @@
     *, *::before, *::after, body, p, span, a, li, button, input, select, textarea, code, pre, table, th, td, label {
       font-family: var(--font);
     }
-    h1, h2, h3, h4, .ba-title, .hub-title, .sec-head h2, .sig-watermark, .brand span {
+    h1, h1 *, h2, h2 *, h3, h3 *, h4, h4 *,
+    .ba-title, .ba-title *, .hub-title, .hub-title *,
+    .sec-head h2, .sec-head h2 *,
+    .sig-watermark, .sig-watermark *,
+    .brand, .brand * {
       font-family: var(--display) !important;
     }
     .hero h1, .ba-title, .hub-title, .sec-head h2 {
