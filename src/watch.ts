@@ -49,7 +49,7 @@ async function main() {
     let prevHash = getLastHash(ledgerPath);
     for (let i = 1; i <= ticks; i++) {
       const scan = await scanWalletOverMixnet(transport, wallet);
-      const leaks = guard.getDirectSocketLeaks().length;
+      const leaks = guard.getDirectLeaks().length;
       const body = {
         index: i,
         timestamp: new Date().toISOString(),
