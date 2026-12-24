@@ -775,9 +775,15 @@
             </div>
           </div>
           <div style="margin-top:14px">
-            <button type="button" class="btn btn-sm" id="tryLeakBtn">Try to leak on purpose</button>
+            <button type="button" class="btn btn-sm" id="tryLeakBtn">Try to leak on purpose</button> <button type="button" class="btn btn-sm" id="copyLeakLogBtn">Copy probe log</button>
           </div>
           <div class="leak-log" id="leakLog">Bypass guard armed (CSP connect-src 'none').</div>
+          <div class="sub" style="margin-top:10px;font-size:12px">
+            <strong>Non-HTTPS boundary:</strong> DNS (DoH/UDP) and WebSocket clients are <strong>not used (N/A, out of scope)</strong>. All app traffic uses HTTPS via <span class="mono">@nymproject/mix-fetch</span>; browser CSP enforces <span class="mono">connect-src 'none'</span>.
+          </div>
+          <div class="sub" style="margin-top:6px;font-size:12px">
+            <strong>BNB Multicall3 batching:</strong> <span class="mono">src/scanner.ts</span> batches all 9 BEP-20 <span class="mono">allowance()</span> reads into <strong>1</strong> <span class="mono">aggregate3</span> call instead of 9 separate RPC round-trips over Nym.
+          </div>
         </div>
       </div>
 
@@ -1281,6 +1287,11 @@
     }
 
     document.getElementById("tryLeakBtn").addEventListener("click", triggerLeakTest);
+    document.getElementById("copyLeakLogBtn").addEventListener("click", () => {
+      const txt = document.getElementById("leakLog").innerText || "";
+      navigator.clipboard?.writeText(txt);
+      toast("Copied bypass probe log");
+    });
     document.getElementById("heroLeakBtn").addEventListener("click", () => {
       triggerLeakTest();
       document.getElementById("bypass").scrollIntoView({ behavior: "smooth", block: "center" });

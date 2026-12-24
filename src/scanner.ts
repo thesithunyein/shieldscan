@@ -1,4 +1,4 @@
-import { encodeFunctionData, formatUnits, parseAbi } from "viem";
+import { decodeFunctionResult, encodeFunctionData, formatUnits, parseAbi } from "viem";
 import {
   BSC_RPC_URL,
   BSC_TOKENS,
@@ -130,35 +130,55 @@ export async function scanWalletOverMixnet(
   ]);
   const flow1Ms = Math.round(performance.now() - f1Start);
 
-  // Flow 2: BEP-20 allowance risk scan across major spenders
+  // Flow 2: BEP-20 allowance risk scan batched in a single Multicall3.aggregate3 call (1 RPC vs 9)
   const f2Start = performance.now();
-  const approvals: ApprovalFinding[] = [];
+  const pairs: Array<{ token: (typeof BSC_TOKENS)[number]; spender: (typeof KNOWN_SPENDERS)[number] }> = [];
+  const allowanceCalls = [];
   for (const token of BSC_TOKENS) {
     for (const spender of KNOWN_SPENDERS) {
-      const callData = encodeFunctionData({
-        abi: ERC20_ABI,
-        functionName: "allowance",
-        args: [wallet, spender.address]
-      });
-      const res = await transport.rpcCall<string>(BSC_RPC_URL, "eth_call", [
-        { to: token.address, data: callData },
-        "latest"
-      ]);
-      const raw = decodeUint256(res.result);
-      const unlimited = raw >= UNLIMITED_THRESHOLD;
-      const risk: ApprovalFinding["risk"] = unlimited ? "HIGH" : raw > 0n ? "LOW" : "NONE";
-      approvals.push({
-        tokenSymbol: token.symbol,
-        tokenAddress: token.address,
-        spenderName: spender.name,
-        spenderAddress: spender.address,
-        rawAllowance: raw.toString(),
-        unlimited,
-        risk,
-        unsignedRevokeTx: raw > 0n ? buildUnsignedRevokeTx(token.address, spender.address, 56) : undefined
+      pairs.push({ token, spender });
+      allowanceCalls.push({
+        target: token.address,
+        allowFailure: true,
+        callData: encodeFunctionData({
+          abi: ERC20_ABI,
+          functionName: "allowance",
+          args: [wallet, spender.address]
+        })
       });
     }
   }
+  const allowanceMcData = encodeFunctionData({
+    abi: MULTICALL3_ABI,
+    functionName: "aggregate3",
+    args: [allowanceCalls]
+  });
+  const allowanceMcRes = await transport.rpcCall<string>(BSC_RPC_URL, "eth_call", [
+    { to: MULTICALL3_ADDRESS, data: allowanceMcData },
+    "latest"
+  ]);
+  const decodedResults = decodeFunctionResult({
+    abi: MULTICALL3_ABI,
+    functionName: "aggregate3",
+    data: (allowanceMcRes.result || "0x") as `0x${string}`
+  }) as Array<{ success: boolean; returnData: `0x${string}` }>;
+
+  const approvals: ApprovalFinding[] = pairs.map(({ token, spender }, idx) => {
+    const entry = decodedResults[idx];
+    const raw = entry && entry.success ? decodeUint256(entry.returnData) : 0n;
+    const unlimited = raw >= UNLIMITED_THRESHOLD;
+    const risk: ApprovalFinding["risk"] = unlimited ? "HIGH" : raw > 0n ? "LOW" : "NONE";
+    return {
+      tokenSymbol: token.symbol,
+      tokenAddress: token.address,
+      spenderName: spender.name,
+      spenderAddress: spender.address,
+      rawAllowance: raw.toString(),
+      unlimited,
+      risk,
+      unsignedRevokeTx: raw > 0n ? buildUnsignedRevokeTx(token.address, spender.address, 56) : undefined
+    };
+  });
   const flow2Ms = Math.round(performance.now() - f2Start);
 
   // Flow 3: opBNB dual-chain status

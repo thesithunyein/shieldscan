@@ -9,8 +9,8 @@
     "src/bypass-guard.ts": "e7a8d58079739447733219b59acdf98dd3a72652b8a9af171731794771239d57",
     "src/config.ts": "ba592b0f66f9b98f8263299e9503950da83faccdfeb56b33464654e09b3aaaca",
     "src/transport.ts": "970d04351f6411ab2788f37f97813c8c88093925f133d48ff4c5dfb71d2d5ca0",
-    "src/scanner.ts": "0c4df76d1c7c8939768f0232ce2f92ef2ac08cfba508648171f053a461e5bfcb",
-    "src/report.ts": "2cfa261a4f6f0b165235151c20e4bb3ea57af5882cf59379a984c5392d4dc11d",
+    "src/scanner.ts": "86020cbdb9b6dde99d438af7c7517d8c40015b73e89d74c00b80cb193d99675a",
+    "src/report.ts": "da41ba902ad6fe4954dfaa907536a5bc44232fdf746295f100d9877b14f3221f",
     "src/revoke-testnet.ts": "638ea72c3ddbb8ac984846652e7ffefa2a050cb53677b3cc94cca9d5d709ccdb"
   },
   "routingReport": {
@@ -261,5 +261,12 @@
     "txHash": null,
     "bscScanUrl": null
   },
-  "attestationDigestSha256": "c7703829ebfe0e0ebc7c9db231f5d8fd7aaaf5e385c5f6fc91b6f08c8b8acc57"
+  "guardBoundary": {
+    "httpsRpcAndApi": "routed via @nymproject/mix-fetch@3.1.2 (fail-closed, forceTls: true, coverTraffic: true)",
+    "dns": "N/A (out of scope; no custom DNS/DoH resolver used)",
+    "webSocket": "N/A (out of scope; no app-level WS client used)",
+    "browserDashboard": "CSP connect-src 'none' (0 outbound runtime requests)",
+    "multicall3AllowanceBatch": "1 aggregate3 call for 9 BEP-20 allowance reads (vs 9 sequential RPC calls)"
+  },
+  "attestationDigestSha256": "262628bf19c76fd7458a55ef8e0db57981d1c89821cb1f6d2e936764d4e90e60"
 }
