@@ -1,0 +1,26 @@
+{
+  "name": "shieldscan",
+  "version": "1.0.0",
+  "description": "Private BNB Chain and opBNB wallet approval risk scanner routed strictly through the Nym mixnet with dual-layer bypass prevention.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --experimental-strip-types --test test/bypass-guard.test.ts",
+    "scan": "node --experimental-strip-types src/cli.ts scan",
+    "report:live": "node --experimental-strip-types src/cli.ts report --samples 5 --allow-direct-baseline --redact-clearnet-ip",
+    "verify:bypass": "node --experimental-strip-types src/cli.ts bypass"
+  },
+  "dependencies": {
+    "@nymproject/mix-fetch": "3.1.2",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

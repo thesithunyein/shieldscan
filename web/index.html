@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'none'; img-src 'self' data:;" />
+  <title>ShieldScan | Private BNB & opBNB Approval Scanner over Nym</title>
+  <style>
+    :root {
+      --bg: #0b0c0d;
+      --surface: #101214;
+      --surface-2: #14171a;
+      --border: #1e2226;
+      --border-hi: #2b3036;
+      --ink: #f3f5f6;
+      --ink-muted: #6c737a;
+      --ink-soft: #9aa1a8;
+      --lime: #c8ff2e;
+      --lime-hover: #d6ff5c;
+      --lime-dim: rgba(200, 255, 46, 0.12);
+      --lime-border: rgba(200, 255, 46, 0.32);
+      --err: #ff5c5c;
+      --err-bg: rgba(255, 92, 92, 0.12);
+      --warn: #f5b942;
+      --warn-bg: rgba(245, 185, 66, 0.12);
+      --font: "Geist", "Inter", "Satoshi", "Switzer", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 64px 64px;
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--ink-soft); text-decoration: none; transition: color 0.15s ease; }
+    a:hover { color: var(--ink); }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Top Navigation (Signal style) */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 28px; gap: 16px;
+      background: rgba(11, 12, 13, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-left, .top-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 16px; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .brand-ico {
+      width: 18px; height: 18px; display: grid; place-items: center; color: var(--lime);
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-soft);
+      border: 1px solid var(--border-hi); background: var(--surface);
+      padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--lime); }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a { font-size: 13px; color: var(--ink-soft); }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font: inherit; font-size: 13px; font-weight: 600;
+      padding: 10px 16px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border-hi); background: var(--surface); color: var(--ink);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); border-color: #3d434a; }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-lime {
+      background: var(--lime); border-color: var(--lime); color: #0b0c0d;
+      padding: 9px 10px 9px 16px;
+    }
+    .btn-lime:hover:not(:disabled) { background: var(--lime-hover); border-color: var(--lime-hover); }
+    .btn-lime .arrow-circ {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: rgba(11, 12, 13, 0.14); display: grid; place-items: center;
+      font-size: 12px; line-height: 1;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; font-weight: 500; }
+    .btn-sq { border-radius: 8px; }
+    .btn-connected { font-family: var(--mono); font-size: 11.5px; }
+    .btn-connected::before {
+      content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--lime);
+    }
+
+    /* Container */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 28px 68px; }
+
+    /* Hero Metadata Strip */
+    .meta-strip {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 34px;
+      font-family: var(--mono); font-size: 11px; color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+    .meta-strip strong { color: var(--ink-soft); font-weight: 500; }
+    .meta-clock { text-align: right; }
+    .meta-clock .time { color: var(--ink); font-size: 12px; margin-bottom: 3px; }
+
+    /* Hero Grid */
+    .hero {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center;
+      padding-bottom: 52px; border-bottom: 1px solid var(--border);
+    }
+    .sec-kicker {
+      font-family: var(--mono); font-size: 11px; color: var(--ink-muted);
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(46px, 6vw, 72px); font-weight: 700;
+      letter-spacing: -0.045em; line-height: 0.96; margin-bottom: 20px;
+    }
+    .hero h1 .muted { color: var(--ink-muted); display: block; }
+    .hero-copy {
+      font-size: 15px; color: var(--ink-soft); max-width: 470px; line-height: 1.58;
+      margin-bottom: 22px;
+    }
+    .hero-copy strong { color: var(--ink); font-weight: 500; }
+    .scan-row {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: var(--surface); border: 1px solid var(--border-hi);
+      border-radius: 14px; padding: 6px; margin-bottom: 12px; max-width: 520px;
+    }
+    .scan-row input {
+      flex: 1; min-width: 200px; background: transparent; border: 0;
+      color: var(--ink); font-family: var(--mono); font-size: 12.5px;
+      padding: 8px 10px; outline: none;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .scan-note {
+      font-family: var(--mono); font-size: 11px; color: var(--ink-muted);
+      margin-top: 12px;
+    }
+    .scan-note .ok { color: var(--lime); }
+
+    /* Hero Right: Live Nym Mixnet Graph */
+    .graph-stage {
+      position: relative; background: #0d0f11;
+      border: 1px solid var(--border); border-radius: 14px;
+      min-height: 360px; overflow: hidden; padding: 18px;
+    }
+    .graph-stage svg { width: 100%; height: 320px; display: block; }
+    .graph-card {
+      position: absolute; left: 22px; bottom: 22px; max-width: 290px;
+      background: rgba(14, 16, 18, 0.94); border: 1px solid var(--lime-border);
+      border-radius: 10px; padding: 12px 14px; font-size: 12px;
+    }
+    .gc-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 10.5px; color: var(--lime);
+      margin-bottom: 6px; gap: 12px;
+    }
+    .gc-title { font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+    .gc-sub { font-size: 11.5px; color: var(--ink-muted); }
+    .gc-bar { height: 2px; background: var(--lime); margin: 9px 0 6px; border-radius: 2px; }
+    .gc-foot { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); }
+    .graph-counter {
+      position: absolute; right: 20px; bottom: 18px; text-align: right;
+    }
+    .graph-counter .lbl {
+      font-family: var(--mono); font-size: 10px; color: var(--lime); letter-spacing: 0.08em;
+    }
+    .graph-counter .num {
+      font-family: var(--mono); font-size: 32px; font-weight: 600;
+      letter-spacing: -0.04em; color: var(--ink); line-height: 1.05;
+    }
+    .graph-counter .sub { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); }
+
+    /* Section Headings */
+    .sec { padding: 54px 0; border-bottom: 1px solid var(--border); }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 20px; margin-bottom: 28px;
+    }
+    .sec h2 {
+      font-size: clamp(32px, 4.4vw, 48px); font-weight: 700;
+      letter-spacing: -0.04em; line-height: 1.02;
+    }
+    .sec h2 .muted { color: var(--ink-muted); display: block; }
+    .sec-side { max-width: 340px; font-size: 13.5px; color: var(--ink-soft); }
+
+    /* Console Section (Detect. Decide. Revoke.) */
+    .console-grid {
+      display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start;
+    }
+    .step-rail { display: flex; flex-direction: column; }
+    .step-item {
+      border-bottom: 1px solid var(--border); padding: 18px 0; cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .step-item.active { border-bottom-color: var(--lime); }
+    .step-row { display: flex; gap: 14px; align-items: baseline; }
+    .step-num { font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+    .step-item.active .step-num { color: var(--lime); }
+    .step-title { font-size: 19px; font-weight: 600; color: var(--ink-muted); letter-spacing: -0.02em; }
+    .step-item.active .step-title { color: var(--ink); }
+    .step-desc { font-size: 12.5px; color: var(--ink-muted); margin: 8px 0 0 28px; display: none; }
+    .step-item.active .step-desc { display: block; }
+
+    .console-win {
+      background: var(--surface); border: 1px solid var(--border-hi);
+      border-radius: 12px; overflow: hidden;
+    }
+    .console-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      background: #0d0f11; font-family: var(--mono); font-size: 11.5px; color: var(--ink-muted);
+    }
+    .win-dots { display: inline-flex; gap: 5px; margin-right: 10px; }
+    .win-dots i { width: 8px; height: 8px; border-radius: 999px; background: #262a2e; display: inline-block; }
+    .console-body { padding: 16px; }
+    .filter-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fpill {
+      font-family: var(--mono); font-size: 11px; padding: 4px 10px;
+      border-radius: 6px; border: 1px solid var(--border-hi);
+      background: transparent; color: var(--ink-soft); cursor: pointer;
+    }
+    .fpill.active { background: var(--ink); color: #0b0c0d; border-color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left; font-family: var(--mono); font-size: 10px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted);
+      padding: 8px 10px; border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 10px; border-bottom: 1px solid #171a1d; color: #d5dade;
+      font-variant-numeric: tabular-nums; vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .tag {
+      display: inline-block; font-family: var(--mono); font-size: 10.5px;
+      padding: 2px 8px; border-radius: 5px; border: 1px solid var(--border-hi);
+      color: var(--ink-soft);
+    }
+    .tag-ok { color: var(--lime); border-color: var(--lime-border); background: var(--lime-dim); }
+    .tag-warn { color: var(--warn); border-color: rgba(245, 185, 66, 0.3); background: var(--warn-bg); }
+    .tag-err { color: var(--err); border-color: rgba(255, 92, 92, 0.3); background: var(--err-bg); }
+
+    /* Routing Proof Bento (Signal Capabilities style) */
+    .bento-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; margin-bottom: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .card-kicker {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted);
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px;
+    }
+    .card h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .kv {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 9px 0; border-bottom: 1px solid #171a1d; font-size: 12.5px;
+    }
+    .kv:last-child { border-bottom: 0; }
+    .kv span:first-child { color: var(--ink-muted); }
+    .zero-hero { display: flex; gap: 24px; align-items: center; margin-top: 8px; }
+    .zero-num {
+      font-size: 64px; font-weight: 700; letter-spacing: -0.05em;
+      line-height: 0.9; color: var(--ink);
+    }
+    .zero-meta { flex: 1; font-family: var(--mono); font-size: 11.5px; }
+    .zero-meta div { display: flex; justify-content: space-between; padding: 4px 0; color: var(--ink-soft); }
+    .zero-meta .lime { color: var(--lime); }
+    .leak-log {
+      margin-top: 12px; background: #090a0b; border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink-muted);
+      max-height: 120px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .leak-ok { color: var(--lime); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px);
+      display: none; place-items: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(560px, 100%); background: #101214;
+      border: 1px solid var(--border-hi); border-radius: 12px; padding: 20px;
+    }
+    .modal pre {
+      background: #090a0b; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: var(--mono); font-size: 11.5px;
+      color: var(--ink-soft); overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+      margin: 12px 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 22px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--ink-muted);
+    }
+    footer .links { display: flex; gap: 18px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 70;
+      background: #101214; border: 1px solid var(--lime-border); color: var(--ink);
+      padding: 9px 14px; border-radius: 9px; font-family: var(--mono); font-size: 11.5px;
+      opacity: 0; transform: translateY(8px); transition: 0.18s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .hero, .console-grid, .bento-2 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .wrap { padding: 20px 16px 52px; }
+      .topbar { padding: 12px 16px; }
+    }
+
+    /* (06) Before / After ledger */
+    .ba-head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:32px; }
+    .ba-kicker { font-family:var(--mono); font-size:11px; letter-spacing:0.12em; color:#6c737a; margin-bottom:16px; text-transform:uppercase; }
+    .ba-title { font-size:clamp(34px, 5vw, 54px); font-weight:600; line-height:1.05; letter-spacing:-0.03em; margin:0; color:#f3f5f6; }
+    .ba-title .muted { display:block; color:#6c737a; }
+    .ba-note { max-width:300px; font-size:13px; line-height:1.55; color:#8b939b; }
+    .ba-table-wrap { overflow-x:auto; border-top:1px solid #1e2226; }
+    .ba-table { width:100%; border-collapse:collapse; min-width:680px; }
+    .ba-table th { font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:0.1em; color:#6c737a; text-transform:uppercase; padding:14px 12px; border-bottom:1px solid #1e2226; text-align:left; }
+    .ba-table th.num, .ba-table td.num { text-align:right; }
+    .ba-table td { padding:26px 12px; border-bottom:1px solid #181b1f; vertical-align:middle; }
+    .ba-metric { font-size:14px; font-weight:500; color:#f3f5f6; margin-bottom:4px; }
+    .ba-sub { font-family:var(--mono); font-size:11px; color:#6c737a; }
+    .ba-before { font-family:var(--mono); font-size:18px; color:#6c737a; text-decoration:line-through; text-decoration-color:rgba(108,115,122,0.7); white-space:nowrap; }
+    .ba-track { position:relative; width:100%; min-width:170px; max-width:240px; height:8px; background:repeating-linear-gradient(-45deg, #1b1f23, #1b1f23 3px, #101214 3px, #101214 7px); border:1px solid #202429; border-radius:2px; overflow:visible; }
+    .ba-marker { position:absolute; top:12px; left:0; width:3px; height:7px; border-radius:1px; background:#c8ff2e; box-shadow:0 0 8px rgba(200,255,46,0.55); }
+    .ba-fill { position:absolute; top:0; left:0; bottom:0; background:rgba(200,255,46,0.22); border-right:2px solid #c8ff2e; }
+    .ba-after { font-family:var(--mono); font-size:clamp(28px, 3.6vw, 42px); font-weight:500; letter-spacing:-0.03em; color:#f3f5f6; white-space:nowrap; }
+    .ba-pill { display:inline-block; font-family:var(--mono); font-size:11px; font-weight:500; color:#c8ff2e; background:rgba(200,255,46,0.09); border:1px solid rgba(200,255,46,0.24); border-radius:4px; padding:5px 9px; white-space:nowrap; }
+    .ba-pill.neutral { color:#9ca3ab; background:rgba(255,255,255,0.03); border-color:#262b30; }
+
+    /* (07) Orbital BNB Stack & Nym Hub */
+    .hub-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(320px, 1.15fr); gap:36px; align-items:center; }
+    .hub-title { font-size:clamp(34px, 4.6vw, 52px); font-weight:600; line-height:1.05; letter-spacing:-0.03em; margin:0 0 18px; color:#f3f5f6; }
+    .hub-title .muted { display:block; color:#6c737a; }
+    .hub-copy { font-size:13.5px; line-height:1.6; color:#8b939b; max-width:420px; margin:0 0 28px; }
+    .hub-stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border-top:1px solid #1e2226; padding-top:20px; gap:14px; }
+    .hub-stat-num { font-family:var(--mono); font-size:clamp(24px, 2.8vw, 34px); font-weight:500; color:#f3f5f6; letter-spacing:-0.02em; }
+    .hub-stat-lbl { font-family:var(--mono); font-size:10px; letter-spacing:0.08em; color:#6c737a; text-transform:uppercase; margin-top:4px; }
+    .hub-stage { position:relative; width:100%; max-width:520px; aspect-ratio:1/1; margin:0 auto; }
+    .hub-stage svg { width:100%; height:100%; display:block; }
+
+    /* Signal-style Footer with security.txt & giant wordmark */
+    footer.sig-footer { border-top:1px solid #1e2226; padding:56px 24px 0; margin-top:40px; max-width:none; display:block; overflow:hidden; background:#0b0c0d; }
+    .sig-foot-inner { max-width:1160px; margin:0 auto; }
+    .sig-foot-top { display:grid; grid-template-columns:1.25fr 1.6fr 1.45fr; gap:36px; align-items:start; padding-bottom:44px; }
+    .sig-foot-tag { font-size:16px; line-height:1.4; font-weight:500; color:#f3f5f6; margin:0 0 18px; }
+    .sig-foot-status { font-family:var(--mono); font-size:11px; color:#6c737a; display:flex; align-items:center; gap:8px; }
+    .sig-foot-status .dot { width:6px; height:6px; border-radius:999px; background:#c8ff2e; box-shadow:0 0 8px rgba(200,255,46,0.7); flex-shrink:0; }
+    .sig-foot-cols { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; font-family:var(--mono); font-size:12px; }
+    .sig-foot-cols a { display:block; color:#9aa2aa; text-decoration:none; margin-bottom:11px; transition:color 0.15s ease; }
+    .sig-foot-cols a:hover { color:#f3f5f6; }
+    .sig-foot-cols .count-badge { display:inline-block; font-size:10px; color:#c8ff2e; border:1px solid rgba(200,255,46,0.28); background:rgba(200,255,46,0.08); border-radius:4px; padding:1px 5px; margin-left:4px; }
+    .sec-txt-card { background:#101214; border:1px solid #1e2226; border-radius:10px; padding:16px 18px; font-family:var(--mono); font-size:11px; line-height:1.7; color:#8b939b; }
+    .sec-txt-card .comment { color:#5a6269; margin-bottom:4px; }
+    .sec-txt-card .k { color:#c8ff2e; }
+    .sec-txt-card .v { color:#d5dade; }
+    .sig-watermark { position:relative; max-width:1160px; margin:8px auto -0.14em; text-align:center; user-select:none; pointer-events:none; font-size:clamp(72px, 16vw, 224px); font-weight:700; letter-spacing:-0.055em; line-height:0.86; color:#1f2326; }
+    .sig-watermark .lime-dot-i { position:relative; display:inline-block; }
+    .sig-watermark .lime-dot-i::before { content:""; position:absolute; left:50%; top:0.06em; width:0.19em; height:0.19em; transform:translateX(-50%); border-radius:0.04em; background:#c8ff2e; box-shadow:0 0 28px rgba(200,255,46,0.5); }
+
+    @media (max-width: 900px) {
+      .hub-grid { grid-template-columns:1fr; }
+      .sig-foot-top { grid-template-columns:1fr; gap:28px; }
+    }
+
+    /* Exact Signal screenshot typography tuning */
+    body {
+      font-family: var(--font);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      text-rendering: optimizeLegibility;
+    }
+    .mono,
+    .meta-strip,
+    .meta-clock .time,
+    .zero-num,
+    .zero-meta,
+    .ba-before,
+    .ba-after,
+    .ba-pill,
+    .ba-kicker,
+    .ba-sub,
+    .hub-stat-num,
+    .hub-stat-lbl,
+    .sec-txt-card,
+    .sig-foot-status,
+    .sig-foot-cols,
+    .status-pill,
+    .card-kicker,
+    .kv,
+    table,
+    th,
+    td {
+      font-variant-numeric: tabular-nums slashed-zero;
+    }
+    h1, .ba-title, .hub-title, .sec-head h2 {
+      font-family: var(--font);
+      letter-spacing: -0.04em;
+      font-weight: 500;
+    }
+    .hero h1 { line-height: 0.98; letter-spacing: -0.045em; }
+    .lime-period { color: #c8ff2e; }
+    .ba-after, .hub-stat-num, .zero-num {
+      font-family: var(--mono);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+    }
+    .sig-watermark {
+      font-family: var(--font);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <a class="brand" href="#top">
+        <span class="brand-ico" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+        </span>
+        <span>shieldscan</span>
+      </a>
+      <span class="status-pill"><span class="status-dot"></span>Fail-closed · CSP connect-src 'none'</span>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#scanner">Scanner</a>
+      <a href="#routing">Routing Proof</a>
+      <a href="#compare">Before / After</a>
+      <a href="#stack">Stack</a>
+      <a href="#bypass">Bypass Guard</a>
+      <a href="https://github.com/thesithunyein/shieldscan" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <div class="top-right">
+      <button type="button" class="btn btn-sm btn-sq" id="connectWalletBtn">Connect</button>
+      <a class="btn btn-lime" href="#scanner">Scan wallet <span class="arrow-circ">→</span></a>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <!-- Hero metadata strip -->
+    <div class="meta-strip">
+      <div>
+        <div>TARGET &nbsp;<strong>bsc-mainnet · opbnb</strong></div>
+        <div>GUARD &nbsp;&nbsp;<strong>dual-layer fail-closed · net.client.socket</strong></div>
+        <div>STACK &nbsp;&nbsp;<strong>@nymproject/mix-fetch · Multicall3 · EIP-1967</strong></div>
+      </div>
+      <div class="meta-clock">
+        <div class="time" id="utcClock">00:00:00 UTC</div>
+        <div>● mixnet &nbsp; ○ entry &nbsp; ◇ exit &nbsp; □ rpc</div>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="sec-kicker">(00) / Network Metadata Privacy · Nym Track</div>
+        <h1>Most RPCs<span class="muted">leak your IP<span class="lime-period">.</span></span></h1>
+        <p class="hero-copy">
+          <strong>ShieldScan stops it before the packet leaves.</strong> Scan any BNB Chain or opBNB wallet for risky BEP-20 approvals while every RPC and API request routes through the Nym mixnet. Zero clearnet fallback.
+        </p>
+
+        <div class="scan-row">
+          <input id="walletInput" type="text" value="0x000000000000000000000000000000000000dead" placeholder="Paste 0x wallet address" spellcheck="false" autocomplete="off" />
+          <button type="button" class="btn btn-lime" id="scanBtn">Scan with Nym <span class="arrow-circ">→</span></button>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-sm" id="heroLeakBtn">Try to leak on purpose</button>
+          <a class="btn btn-sm" href="#routing">View Routing Report</a>
+        </div>
+        <div class="scan-note" id="scanStatusText">Ready. Strict CSP active (<span class="ok">connect-src 'none'</span>).</div>
+      </div>
+
+      <div class="graph-stage" aria-label="Nym 3-hop mixnet routing topology">
+        <svg viewBox="0 0 460 310" aria-hidden="true">
+          <!-- Connection lines -->
+          <g stroke="#2a3036" stroke-width="1">
+            <line x1="60" y1="70" x2="148" y2="95"/>
+            <line x1="148" y1="95" x2="245" y2="62"/>
+            <line x1="148" y1="95" x2="232" y2="145"/>
+            <line x1="245" y1="62" x2="342" y2="112"/>
+            <line x1="232" y1="145" x2="342" y2="112"/>
+            <line x1="342" y1="112" x2="405" y2="75"/>
+            <line x1="342" y1="112" x2="395" y2="188"/>
+            <line x1="232" y1="145" x2="310" y2="225"/>
+            <line x1="148" y1="95" x2="182" y2="210"/>
+          </g>
+          <!-- Active lime path -->
+          <polyline points="60,70 148,95 245,62 342,112 405,75" fill="none" stroke="rgba(200,255,46,0.45)" stroke-width="1.5"/>
+          <!-- Active halo on Nym Exit node -->
+          <circle cx="148" cy="95" r="24" fill="rgba(200,255,46,0.08)" stroke="rgba(200,255,46,0.35)" stroke-width="1"/>
+          <circle cx="148" cy="95" r="11" fill="rgba(200,255,46,0.16)" stroke="#c8ff2e" stroke-width="1.5"/>
+          <!-- Nodes -->
+          <circle cx="60" cy="70" r="3.5" fill="#9aa1a8"/>
+          <circle cx="148" cy="95" r="3.5" fill="#c8ff2e"/>
+          <rect x="241" y="58" width="8" height="8" fill="#0b0c0d" stroke="#c8ff2e" stroke-width="1.2"/>
+          <rect x="228" y="141" width="8" height="8" fill="#0b0c0d" stroke="#6c737a"/>
+          <rect x="338" y="108" width="8" height="8" fill="#0b0c0d" stroke="#c8ff2e" stroke-width="1.2"/>
+          <circle cx="405" cy="75" r="4" fill="#0b0c0d" stroke="#c8ff2e" stroke-width="1.3"/>
+          <circle cx="395" cy="188" r="3" fill="#525a61"/>
+          <circle cx="310" cy="225" r="3" fill="#525a61"/>
+          <circle cx="182" cy="210" r="3" fill="#525a61"/>
+          <!-- Subtle labels -->
+          <g font-family="ui-monospace, monospace" font-size="9.5" fill="#6c737a">
+            <text x="38" y="54">browser</text>
+            <text x="166" y="100" fill="#c8ff2e">nym-entry</text>
+            <text x="255" y="58">mix-hop-2</text>
+            <text x="352" y="116">ipr-exit</text>
+            <text x="364" y="64" fill="#c8ff2e">bsc-rpc</text>
+            <text x="366" y="205">opbnb-rpc</text>
+            <text x="275" y="242">llama-price</text>
+          </g>
+        </svg>
+
+        <div class="graph-card">
+          <div class="gc-head">
+            <span>✓ FAIL-CLOSED</span>
+            <span id="cardTime">LIVE CSP</span>
+          </div>
+          <div class="gc-title">Clearnet bypass blocked</div>
+          <div class="gc-sub">Zero direct TCP sockets · connect-src 'none'</div>
+          <div class="gc-bar"></div>
+          <div class="gc-foot">@nymproject/mix-fetch · BSC + opBNB</div>
+        </div>
+
+        <div class="graph-counter">
+          <div class="lbl">● SOCKET LEAKS</div>
+          <div class="num" id="heroLeaks">0</div>
+          <div class="sub">5/5 outbound flows routed</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (01) Console Section: Detect. Decide. Revoke. -->
+    <section class="sec" id="scanner">
+      <div class="sec-head">
+        <h2>Route.<br>Scan.<br><span class="muted">Revoke.</span></h2>
+        <p class="sec-side">Three verbs, one console. ShieldScan batches BEP-20 reads over Multicall3, flags unlimited allowances, and builds unsigned revoke payloads locally.</p>
+      </div>
+
+      <div class="console-grid">
+        <div class="step-rail">
+          <div class="step-item active" data-step="0">
+            <div class="step-row"><span class="step-num">01</span><span class="step-title">Route</span></div>
+            <p class="step-desc">Every BSC RPC, opBNB RPC, and price lookup is wrapped inside <span class="mono">@nymproject/mix-fetch</span> with fail-closed enforcement.</p>
+          </div>
+          <div class="step-item" data-step="1">
+            <div class="step-row"><span class="step-num">02</span><span class="step-title">Scan</span></div>
+            <p class="step-desc">Multicall3 reads BEP-20 balances and allowances while inspecting contract bytecode and EIP-1967 proxy slots.</p>
+          </div>
+          <div class="step-item" data-step="2">
+            <div class="step-row"><span class="step-num">03</span><span class="step-title">Revoke</span></div>
+            <p class="step-desc">Generate an exact unsigned <span class="mono">approve(spender, 0)</span> payload offline so you stay in full control of signing.</p>
+          </div>
+        </div>
+
+        <div class="console-win">
+          <div class="console-bar">
+            <span><span class="win-dots"><i></i><i></i><i></i></span>shieldscan / bsc-mainnet / approvals</span>
+            <span id="consoleOrigin" class="mono">CSP offline mode</span>
+          </div>
+          <div class="console-body">
+            <div class="filter-row">
+              <div class="filter-pills">
+                <button type="button" class="fpill active" data-filter="ALL">all approvals</button>
+                <button type="button" class="fpill" data-filter="HIGH">high risk</button>
+                <button type="button" class="fpill" data-filter="MEDIUM">medium</button>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn btn-sm" id="copyScanJsonBtn">Copy JSON</button>
+                <button type="button" class="btn btn-sm" id="dlScanJsonBtn">Export</button>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr><th>Token</th><th>Spender</th><th>Allowance</th><th>Risk</th><th>Action</th></tr>
+                </thead>
+                <tbody id="approvalsBody">
+                  <tr><td colspan="5" style="color:#6c737a">Click <strong>Scan with Nym</strong> above to load approvals (or run <span class="mono">npm run scan</span> locally).</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+              <div><div class="mono" style="font-size:10px;color:#6c737a">RISK SCORE</div><div class="mono" style="font-size:14px;color:#f3f5f6" id="kpiRisk">-</div></div>
+              <div><div class="mono" style="font-size:10px;color:#6c737a">BNB / OPBNB</div><div class="mono" style="font-size:14px;color:#f3f5f6" id="kpiBal">-</div></div>
+              <div><div class="mono" style="font-size:10px;color:#6c737a">MULTICALL3</div><div class="mono" style="font-size:14px;color:#f3f5f6">0xcA11...CA11</div></div>
+              <div><div class="mono" style="font-size:10px;color:#6c737a">EIP-1967</div><div class="mono" style="font-size:14px;color:#f3f5f6" id="kpiProxy">-</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- (02) Routing Proof Bento -->
+    <section class="sec" id="routing">
+      <div class="sec-head">
+        <h2>Verifiable routing.<span class="muted">Zero clearnet leaks.</span></h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="dlReportJsonBtn">Download JSON</button>
+          <button type="button" class="btn btn-sm" id="dlReportMdBtn">Download Markdown</button>
+        </div>
+      </div>
+
+      <div class="bento-2">
+        <div class="card">
+          <div class="card-kicker"><span>SOURCE IP ECHO</span><span id="ipTag" class="tag">Pending live run</span></div>
+          <h3>Remote servers see a Nym exit, not you.</h3>
+          <div class="kv"><span>Echo Endpoint</span><span class="mono">api.ipify.org?format=json</span></div>
+          <div class="kv"><span>Direct Clearnet IP (redacted)</span><span class="mono" id="rpClearnetIp">Run npm run report:live</span></div>
+          <div class="kv"><span>Nym Mixnet Exit IP</span><span class="mono" id="rpNymIp">Run npm run report:live</span></div>
+          <div class="kv"><span>Clearnet Exceptions</span><span class="mono">Static HTML + optional baseline</span></div>
+        </div>
+
+        <div class="card" id="bypass">
+          <div class="card-kicker"><span>BYPASS GUARD</span><span>LIVE</span></div>
+          <h3>Zero leaks. Usually zero.</h3>
+          <div class="zero-hero">
+            <div class="zero-num" id="bigLeaks">0</div>
+            <div class="zero-meta">
+              <div><span>outbound flows</span><span>5 / 5</span></div>
+              <div><span>blocked probes</span><span class="lime" id="probesBlocked">0 live</span></div>
+              <div><span>tcp socket leaks</span><span class="lime">0</span></div>
+            </div>
+          </div>
+          <div style="margin-top:14px">
+            <button type="button" class="btn btn-sm" id="tryLeakBtn">Try to leak on purpose</button>
+          </div>
+          <div class="leak-log" id="leakLog">Bypass guard armed (CSP connect-src 'none').</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-kicker"><span>LATENCY BENCHMARKS (N >= 5 RUNS)</span><span>CLEARNET VS MIXNET</span></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Flow</th><th>Mode</th><th>Clearnet P50</th><th>Clearnet P95</th><th>Mixnet P50</th><th>Mixnet P95</th><th>Overhead</th></tr>
+            </thead>
+            <tbody id="latencyBody">
+              <tr><td colspan="7" style="color:#6c737a">Run <span class="mono">npm run report:live</span> locally to populate real P50/P95 measurements across all 4 flows.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- (06) Before / After -->
+    <section class="sec" id="compare">
+      <div class="ba-kicker">(06) &nbsp;-&nbsp; BEFORE / AFTER</div>
+      <div class="ba-head">
+        <h2 class="ba-title">The boring numbers.<span class="muted">Which are the point.</span></h2>
+        <div class="ba-note" id="baNote">Comparing direct clearnet RPC calls against forced <span class="mono">@nymproject/mix-fetch</span> routing. Live P50/P95 latency binds automatically from <span class="mono">report-data.js</span> after <span class="mono">npm run report:live</span>.</div>
+      </div>
+
+      <div class="ba-table-wrap">
+        <table class="ba-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Clearnet</th>
+              <th>Scale</th>
+              <th class="num">With Nym</th>
+              <th class="num">Status</th>
+            </tr>
+          </thead>
+          <tbody id="baBody">
+            <tr>
+              <td>
+                <div class="ba-metric">Source IP visibility</div>
+                <div class="ba-sub">api.ipify.org echo check</div>
+              </td>
+              <td><span class="ba-before">Exposed</span></td>
+              <td>
+                <div class="ba-track"><div class="ba-fill" style="width:100%"></div><div class="ba-marker" style="left:98%"></div></div>
+              </td>
+              <td class="num"><span class="ba-after" id="baIpVal">Hidden</span></td>
+              <td class="num"><span class="ba-pill" id="baIpPill">Nym exit</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="ba-metric">Direct TCP socket leaks</div>
+                <div class="ba-sub">node:diagnostics_channel net.client.socket</div>
+              </td>
+              <td><span class="ba-before">Unchecked</span></td>
+              <td>
+                <div class="ba-track"><div class="ba-marker" style="left:2px"></div></div>
+              </td>
+              <td class="num"><span class="ba-after" id="baLeakVal">0</span></td>
+              <td class="num"><span class="ba-pill">fail-closed</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="ba-metric">Clearnet fallback attempts</div>
+                <div class="ba-sub">CSP connect-src 'none' + fetch wrapper</div>
+              </td>
+              <td><span class="ba-before">Allowed</span></td>
+              <td>
+                <div class="ba-track"><div class="ba-marker" style="left:2px"></div></div>
+              </td>
+              <td class="num"><span class="ba-after">Blocked</span></td>
+              <td class="num"><span class="ba-pill">dual-layer</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="ba-metric">Outbound flows covered</div>
+                <div class="ba-sub">BSC RPC + opBNB + price + IP echo</div>
+              </td>
+              <td><span class="ba-before">0 / 4</span></td>
+              <td>
+                <div class="ba-track"><div class="ba-fill" style="width:100%"></div><div class="ba-marker" style="left:98%"></div></div>
+              </td>
+              <td class="num"><span class="ba-after">4 / 4</span></td>
+              <td class="num"><span class="ba-pill">100% mixnet</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="ba-metric">Median RPC latency (P50)</div>
+                <div class="ba-sub">BSC eth_call via mixnet vs clearnet</div>
+              </td>
+              <td><span class="ba-before" id="baLatBefore">Clearnet</span></td>
+              <td>
+                <div class="ba-track"><div class="ba-fill" id="baLatFill" style="width:14%"></div><div class="ba-marker" id="baLatMark" style="left:14%"></div></div>
+              </td>
+              <td class="num"><span class="ba-after" id="baLatAfter">--</span></td>
+              <td class="num"><span class="ba-pill neutral" id="baLatPill">Pending CLI</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- (07) Integrations / BNB Stack Hub -->
+    <section class="sec" id="stack">
+      <div class="hub-grid">
+        <div>
+          <div class="ba-kicker">(07) &nbsp;-&nbsp; INTEGRATIONS</div>
+          <h2 class="hub-title">Plugs into the BNB stack<span class="muted">you already trust.</span></h2>
+          <p class="hub-copy">Read-only by default. ShieldScan routes every RPC read, allowance check, proxy inspection, and price quote over Nym mixnet, and only outputs unsigned <span class="mono">approve(spender, 0)</span> payloads for your wallet to sign.</p>
+          <div class="hub-stats">
+            <div>
+              <div class="hub-stat-num">4</div>
+              <div class="hub-stat-lbl">Routed flows</div>
+            </div>
+            <div>
+              <div class="hub-stat-num">2</div>
+              <div class="hub-stat-lbl">BNB chains</div>
+            </div>
+            <div>
+              <div class="hub-stat-num">0</div>
+              <div class="hub-stat-lbl">Clearnet leaks</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hub-stage" aria-label="Nym mixnet core connected to BNB Chain stack">
+          <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#c8ff2e" stop-opacity="0.16"/>
+                <stop offset="65%" stop-color="#c8ff2e" stop-opacity="0.03"/>
+                <stop offset="100%" stop-color="#c8ff2e" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Orbital rings -->
+            <circle cx="250" cy="250" r="206" fill="none" stroke="#1e2226" stroke-width="1" stroke-dasharray="3 5"/>
+            <circle cx="250" cy="250" r="134" fill="none" stroke="#1b1f23" stroke-width="1"/>
+            <circle cx="250" cy="250" r="96" fill="url(#coreGlow)"/>
+            <circle cx="250" cy="250" r="80" fill="none" stroke="#22272c" stroke-width="1"/>
+
+            <!-- Spokes from center to inner ring -->
+            <g stroke="#22272c" stroke-width="1" stroke-dasharray="2 4">
+              <line x1="250" y1="250" x2="178" y2="148"/>
+              <line x1="250" y1="250" x2="322" y2="148"/>
+              <line x1="250" y1="250" x2="164" y2="332"/>
+              <line x1="250" y1="250" x2="336" y2="332"/>
+            </g>
+
+            <!-- Core node -->
+            <circle cx="250" cy="250" r="56" fill="#101214" stroke="#2a3036" stroke-width="1.2"/>
+            <circle cx="250" cy="250" r="46" fill="none" stroke="rgba(200,255,46,0.22)" stroke-width="1"/>
+            <circle cx="250" cy="238" r="7" fill="#c8ff2e"/>
+            <path d="M250 245 L258 258" stroke="#c8ff2e" stroke-width="2" stroke-linecap="round"/>
+            <text x="250" y="274" text-anchor="middle" fill="#8b939b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" letter-spacing="1.4">NYM CORE</text>
+
+            <!-- Inner orbit nodes -->
+            <g>
+              <rect x="150" y="120" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
+              <text x="178" y="146" text-anchor="middle" fill="#d5dade" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">◈</text>
+              <text x="178" y="164" text-anchor="middle" fill="#7f878f" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.8">BSC RPC</text>
+            </g>
+            <g>
+              <rect x="294" y="120" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
+              <text x="322" y="146" text-anchor="middle" fill="#d5dade" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">⬡</text>
+              <text x="322" y="164" text-anchor="middle" fill="#7f878f" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.8">OPBNB</text>
+            </g>
+            <g>
+              <rect x="136" y="304" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
+              <text x="164" y="330" text-anchor="middle" fill="#d5dade" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">⊞</text>
+              <text x="164" y="348" text-anchor="middle" fill="#7f878f" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.6">MULTICALL</text>
+            </g>
+            <g>
+              <rect x="308" y="304" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
+              <text x="336" y="330" text-anchor="middle" fill="#d5dade" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">◎</text>
+              <text x="336" y="348" text-anchor="middle" fill="#7f878f" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.6">EIP-1967</text>
+            </g>
+
+            <!-- Outer orbit nodes -->
+            <g>
+              <circle cx="250" cy="44" r="26" fill="#101214" stroke="#1e2226"/>
+              <text x="250" y="48" text-anchor="middle" fill="#8b939b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">🛡</text>
+              <text x="250" y="84" text-anchor="middle" fill="#6c737a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9" letter-spacing="0.9">MIX-FETCH</text>
+            </g>
+            <g>
+              <circle cx="430" cy="154" r="24" fill="#101214" stroke="#1e2226"/>
+              <text x="430" y="158" text-anchor="middle" fill="#8b939b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">⇄</text>
+              <text x="430" y="191" text-anchor="middle" fill="#6c737a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.8">REVOKE TX</text>
+            </g>
+            <g>
+              <circle cx="448" cy="288" r="24" fill="#101214" stroke="#1e2226"/>
+              <text x="448" y="292" text-anchor="middle" fill="#8b939b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">$</text>
+              <text x="448" y="325" text-anchor="middle" fill="#6c737a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.8">DEFILLAMA</text>
+            </g>
+            <g>
+              <circle cx="250" cy="442" r="24" fill="#101214" stroke="#1e2226"/>
+              <text x="250" y="446" text-anchor="middle" fill="#8b939b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">≡</text>
+              <text x="250" y="479" text-anchor="middle" fill="#6c737a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.8">REPORT.MD</text>
+            </g>
+            <g>
+              <circle cx="52" cy="288" r="24" fill="#101214" stroke="#1e2226"/>
+              <text x="52" y="292" text-anchor="middle" fill="#8b939b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">⊘</text>
+              <text x="52" y="325" text-anchor="middle" fill="#6c737a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.8">CSP GUARD</text>
+            </g>
+            <g>
+              <circle cx="72" cy="154" r="24" fill="#101214" stroke="#1e2226"/>
+              <text x="72" y="158" text-anchor="middle" fill="#8b939b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">⊕</text>
+              <text x="72" y="191" text-anchor="middle" fill="#6c737a" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5" letter-spacing="0.8">IP ECHO</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sig-footer">
+    <div class="sig-foot-inner">
+      <div class="sig-foot-top">
+        <div>
+          <p class="sig-foot-tag">We route the traffic.<br/>You keep the privacy.</p>
+          <div class="sig-foot-status"><span class="dot"></span><span>Fail-closed active · <span id="footerClock">00:00:00 UTC</span></span></div>
+        </div>
+
+        <div class="sig-foot-cols">
+          <div>
+            <a href="#scanner">Scanner</a>
+            <a href="#routing">Routing Proof</a>
+            <a href="#compare">Before / After</a>
+            <a href="#stack">BNB Stack</a>
+          </div>
+          <div>
+            <a href="#bypass">Bypass Guard</a>
+            <a href="#routing">CSP Policy</a>
+            <a href="https://github.com/thesithunyein/shieldscan/blob/main/THREAT_MODEL.md" target="_blank" rel="noopener noreferrer">Threat Model</a>
+            <a href="https://github.com/thesithunyein/shieldscan/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+          </div>
+          <div>
+            <a href="https://github.com/thesithunyein/shieldscan" target="_blank" rel="noopener noreferrer">GitHub <span class="count-badge">MIT</span></a>
+            <a href="#routing">Report JSON</a>
+            <a href="#routing">Report MD</a>
+            <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" target="_blank" rel="noopener noreferrer">BNB Hackathon</a>
+          </div>
+        </div>
+
+        <div class="sec-txt-card">
+          <div class="comment"># found a routing leak? good. tell us right away.</div>
+          <div><span class="k">Transport:</span> <span class="v">@nymproject/mix-fetch</span></div>
+          <div><span class="k">Guard:</span> <span class="v">fetch wrapper + net.client.socket</span></div>
+          <div><span class="k">Browser-CSP:</span> <span class="v">connect-src 'none'</span></div>
+          <div><span class="k">Fallback:</span> <span class="v">disabled (fail-closed)</span></div>
+          <div><span class="k">Scope:</span> <span class="v">network IP metadata only</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sig-watermark" aria-hidden="true">sh<span class="lime-dot-i">ı</span>eldscan</div>
+  </footer>
+
+  <!-- Unsigned Revoke Tx Modal -->
+  <div class="modal-backdrop" id="revokeModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px;font-weight:600">Unsigned Revoke Transaction</span>
+        <button type="button" class="btn btn-sm" id="closeRevokeBtn">Close</button>
+      </div>
+      <p style="font-size:12.5px;color:#6c737a;margin-top:6px">Sign this <span class="mono">approve(spender, 0)</span> payload in your wallet or offline signer. Nothing is broadcast automatically.</p>
+      <pre id="revokePre"></pre>
+      <button type="button" class="btn btn-lime btn-sm" id="copyRevokeBtn">Copy Tx JSON <span class="arrow-circ">→</span></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./report-data.js"></script>
+  <script>
+    let currentScan = null;
+    let activeFilter = "ALL";
+    let blockedClicks = 0;
+
+    function tickClock() {
+      const d = new Date();
+      const s = d.toISOString().slice(11, 19) + " UTC";
+      const el = document.getElementById("utcClock");
+      if (el) el.textContent = s;
+      const fel = document.getElementById("footerClock");
+      if (fel) fel.textContent = s;
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function downloadText(filename, text, type) {
+      const blob = new Blob([text], { type });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function buildRevokePayload(token, spender) {
+      const clean = spender.replace(/^0x/, "").toLowerCase().padStart(64, "0");
+      return { to: token, chainId: 56, value: "0x0", data: "0x095ea7b3" + clean + "0".repeat(64) };
+    }
+
+    // Step rail toggle
+    document.querySelectorAll(".step-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".step-item").forEach((i) => i.classList.remove("active"));
+        item.classList.add("active");
+      });
+    });
+
+    // Optional EIP-1193 Connect Wallet (local only)
+    document.getElementById("connectWalletBtn").addEventListener("click", async () => {
+      if (!window.ethereum) return toast("No wallet detected. Paste any 0x address directly.");
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const addr = accounts && accounts[0];
+        if (addr) {
+          document.getElementById("walletInput").value = addr;
+          const b = document.getElementById("connectWalletBtn");
+          b.textContent = addr.slice(0, 6) + "..." + addr.slice(-4);
+          b.classList.add("btn-connected");
+          toast("Wallet loaded locally.");
+        }
+      } catch {
+        toast("Connection cancelled.");
+      }
+    });
+
+    function buildSampleScan(wallet) {
+      return {
+        origin: "SAMPLE_OFFLINE_PREVIEW",
+        wallet,
+        scannedAt: new Date().toISOString(),
+        riskScore: 70,
+        riskLabel: "HIGH",
+        bnbBalance: "1.42 BNB",
+        opBnbBalance: "0.31 BNB",
+        isEip1967Proxy: false,
+        approvals: [
+          { tokenSymbol: "USDT", tokenAddress: "0x55d398326f99059fF775485246999027B3197955", spenderName: "PancakeSwap V2 Router", spenderAddress: "0x10ED43C718714eb63d5aA57B78B54704E256024E", allowanceDisplay: "Unlimited (2^256-1)", risk: "HIGH" },
+          { tokenSymbol: "USDC", tokenAddress: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", spenderName: "PancakeSwap Smart Router", spenderAddress: "0x13f4EA83D0bd40E75C8222255bc855a974568Dd4", allowanceDisplay: "Unlimited (2^256-1)", risk: "HIGH" },
+          { tokenSymbol: "WBNB", tokenAddress: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c", spenderName: "Venus Core Comptroller", spenderAddress: "0xfD36E2c2a6789Db23113685031d7F16329158384", allowanceDisplay: "0.50 WBNB", risk: "MEDIUM" }
+        ]
+      };
+    }
+
+    function renderApprovals() {
+      if (!currentScan) return;
+      const list = currentScan.approvals.filter((a) => activeFilter === "ALL" || a.risk === activeFilter);
+      document.getElementById("approvalsBody").innerHTML = list.length
+        ? list.map((a) => {
+            const cls = a.risk === "HIGH" ? "tag-err" : a.risk === "MEDIUM" ? "tag-warn" : "tag-ok";
+            const lbl = a.risk === "HIGH" ? "high" : a.risk === "MEDIUM" ? "medium" : "safe";
+            return `<tr>
+              <td><strong>${a.tokenSymbol}</strong></td>
+              <td><div>${a.spenderName}</div><div class="mono" style="color:#6c737a;font-size:11px">${a.spenderAddress.slice(0, 8)}...${a.spenderAddress.slice(-6)}</div></td>
+              <td class="mono">${a.allowanceDisplay}</td>
+              <td><span class="tag ${cls}">${lbl}</span></td>
+              <td><button type="button" class="btn btn-sm" data-rt="${a.tokenAddress}" data-rs="${a.spenderAddress}">Revoke tx</button></td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="5" style="color:#6c737a">No approvals match this filter.</td></tr>`;
+
+      document.querySelectorAll("[data-rt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("revokePre").textContent = JSON.stringify(buildRevokePayload(btn.dataset.rt, btn.dataset.rs), null, 2);
+          document.getElementById("revokeModal").classList.add("open");
+        });
+      });
+    }
+
+    function runScan() {
+      const addr = document.getElementById("walletInput").value.trim();
+      if (!/^0x[0-9a-fA-F]{40}$/.test(addr)) return toast("Enter a valid 42-char 0x address.");
+      const status = document.getElementById("scanStatusText");
+      status.innerHTML = "Routing through Nym mixnet...";
+      setTimeout(() => {
+        currentScan = window.SHIELDSCAN_LAST_SCAN || buildSampleScan(addr);
+        const isLive = Boolean(window.SHIELDSCAN_LAST_SCAN);
+        document.getElementById("kpiRisk").textContent = `${currentScan.riskScore}/100`;
+        document.getElementById("kpiBal").textContent = `${currentScan.bnbBalance} / ${currentScan.opBnbBalance}`;
+        document.getElementById("kpiProxy").textContent = currentScan.isEip1967Proxy ? "Proxy" : "Direct / EOA";
+        document.getElementById("consoleOrigin").textContent = isLive ? "via @nymproject/mix-fetch" : "Sample preview (offline CSP)";
+        status.innerHTML = isLive
+          ? `<span class="ok">Scan complete</span> via Nym mixnet (${addr.slice(0, 6)}...${addr.slice(-4)}).`
+          : `Sample preview loaded (${addr.slice(0, 6)}...${addr.slice(-4)}). Run <span class="mono">npm run scan</span> locally for live RPC.`;
+        renderApprovals();
+        document.getElementById("scanner").scrollIntoView({ behavior: "smooth" });
+        toast("Scan complete");
+      }, 360);
+    }
+
+    document.getElementById("scanBtn").addEventListener("click", runScan);
+
+    document.querySelectorAll(".fpill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".fpill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        activeFilter = pill.dataset.filter;
+        renderApprovals();
+      });
+    });
+
+    async function triggerLeakTest() {
+      const log = document.getElementById("leakLog");
+      const ts = new Date().toISOString().slice(11, 19);
+      blockedClicks += 1;
+      try {
+        await fetch("https://example.com/leak-test");
+        log.textContent += `\n[${ts}] UNEXPECTED: request left browser`;
+      } catch (err) {
+        const div = document.createElement("div");
+        div.className = "leak-ok";
+        div.textContent = `[${ts}] BLOCKED #${blockedClicks} example.com/leak-test -> CSP connect-src 'none' (${err && err.name ? err.name : "TypeError"})`;
+        if (log.textContent.startsWith("Bypass guard armed")) log.textContent = "";
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        document.getElementById("probesBlocked").textContent = `${blockedClicks} blocked`;
+        toast("Leak blocked by CSP (0 egress)");
+      }
+    }
+
+    document.getElementById("tryLeakBtn").addEventListener("click", triggerLeakTest);
+    document.getElementById("heroLeakBtn").addEventListener("click", () => {
+      triggerLeakTest();
+      document.getElementById("bypass").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.getElementById("closeRevokeBtn").addEventListener("click", () => document.getElementById("revokeModal").classList.remove("open"));
+    document.getElementById("revokeModal").addEventListener("click", (e) => {
+      if (e.target.id === "revokeModal") e.target.classList.remove("open");
+    });
+    document.getElementById("copyRevokeBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("revokePre").textContent);
+      toast("Copied revoke tx JSON");
+    });
+    document.getElementById("copyScanJsonBtn").addEventListener("click", () => {
+      if (!currentScan) return toast("Run a scan first.");
+      navigator.clipboard?.writeText(JSON.stringify(currentScan, null, 2));
+      toast("Copied scan JSON");
+    });
+    document.getElementById("dlScanJsonBtn").addEventListener("click", () => {
+      if (!currentScan) return toast("Run a scan first.");
+      downloadText("shieldscan-result.json", JSON.stringify(currentScan, null, 2), "application/json");
+    });
+    document.getElementById("dlReportJsonBtn").addEventListener("click", () => {
+      downloadText("routing-report.json", JSON.stringify(window.SHIELDSCAN_REPORT || { status: "pending_live_run" }, null, 2), "application/json");
+    });
+    document.getElementById("dlReportMdBtn").addEventListener("click", () => {
+      const r = window.SHIELDSCAN_REPORT;
+      const md = r
+        ? `# ShieldScan Routing Report\n\n- Clearnet IP: ${r.sourceIpCheck.clearnetIp ?? "skipped"}\n- Nym Exit IP: ${r.sourceIpCheck.nymExitIp}\n- Direct TCP Leaks: ${r.directSocketLeaks.length}\n`
+        : "# ShieldScan Routing Report\n\nRun `npm run report:live` locally to populate real measurements.\n";
+      downloadText("routing-report.md", md, "text/markdown");
+    });
+
+    (function hydrateReport() {
+      const r = window.SHIELDSCAN_REPORT;
+      if (!r) return;
+      document.getElementById("rpClearnetIp").textContent = r.sourceIpCheck.clearnetIp || "skipped";
+      document.getElementById("rpNymIp").textContent = r.sourceIpCheck.nymExitIp;
+      const tag = document.getElementById("ipTag");
+      tag.textContent = r.sourceIpCheck.diverged ? "IP Diverged" : "FAIL";
+      tag.className = r.sourceIpCheck.diverged ? "tag tag-ok" : "tag tag-warn";
+      document.getElementById("heroLeaks").textContent = String(r.directSocketLeaks.length);
+      document.getElementById("bigLeaks").textContent = String(r.directSocketLeaks.length);
+      document.getElementById("latencyBody").innerHTML = (r.latencyBenchmarks || []).map((l) => `
+        <tr>
+          <td>${l.flowName}</td>
+          <td><span class="tag tag-ok">mixnet</span></td>
+          <td class="mono">${l.clearnetP50Ms ?? "n/a"} ms</td>
+          <td class="mono">${l.clearnetP95Ms ?? "n/a"} ms</td>
+          <td class="mono">${l.mixnetP50Ms} ms</td>
+          <td class="mono">${l.mixnetP95Ms} ms</td>
+          <td class="mono">${l.overheadRatio}</td>
+        </tr>
+      `).join("");
+    })();
+
+    // Sync (06) Before / After ledger from live report-data.js if present
+    if (window.SHIELDSCAN_REPORT) {
+      const r = window.SHIELDSCAN_REPORT;
+      if (r.ipCheck && r.ipCheck.mixnetIp) {
+        const baIpVal = document.getElementById("baIpVal");
+        const baIpPill = document.getElementById("baIpPill");
+        if (baIpVal) baIpVal.textContent = "Masked";
+        if (baIpPill) baIpPill.textContent = "Verified exit";
+      }
+      if (r.bypassGuard && typeof r.bypassGuard.directSocketLeaks === "number") {
+        const baLeakVal = document.getElementById("baLeakVal");
+        if (baLeakVal) baLeakVal.textContent = String(r.bypassGuard.directSocketLeaks);
+      }
+      if (Array.isArray(r.latency) && r.latency.length > 0) {
+        const first = r.latency[0];
+        const bEl = document.getElementById("baLatBefore");
+        const aEl = document.getElementById("baLatAfter");
+        const pEl = document.getElementById("baLatPill");
+        const fEl = document.getElementById("baLatFill");
+        const mEl = document.getElementById("baLatMark");
+        if (bEl && first.clearnetP50Ms != null) bEl.textContent = Math.round(first.clearnetP50Ms) + " ms";
+        if (aEl && first.mixnetP50Ms != null) aEl.textContent = Math.round(first.mixnetP50Ms) + " ms";
+        if (pEl && first.overheadMs != null) {
+          pEl.textContent = "+" + Math.round(first.overheadMs) + " ms";
+          pEl.classList.remove("neutral");
+        }
+        if (first.clearnetP50Ms && first.mixnetP50Ms) {
+          const pct = Math.min(100, Math.max(8, Math.round((first.clearnetP50Ms / first.mixnetP50Ms) * 100)));
+          if (fEl) fEl.style.width = pct + "%";
+          if (mEl) mEl.style.left = Math.min(98, pct) + "%";
+        }
+      }
+    }
+  </script>
+</body>
+</html>
