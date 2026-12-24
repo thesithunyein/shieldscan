@@ -784,8 +784,8 @@
           <div class="sub" style="margin-top:6px;font-size:12px">
             <strong>BNB Multicall3 batching:</strong> <span class="mono">src/scanner.ts</span> batches all 9 BEP-20 <span class="mono">allowance()</span> reads into <strong>1</strong> <span class="mono">aggregate3</span> call instead of 9 separate RPC round-trips over Nym.
           </div>
-          <div class="sub" style="margin-top:6px;font-size:12px">
-            <strong>Agent watch mode:</strong> <span class="mono">npm run watch -- --wallet 0x... --ticks 3</span> polls over Nym using the 1-call <span class="mono">Multicall3.aggregate3</span> scanner and appends a SHA-256 hash-chained ledger (<span class="mono">reports/watch-ledger.jsonl</span>), verified offline via <span class="mono">npm run verify:watch</span>.
+          <div class="sub" style="margin-top:8px;font-size:12px;border:1px solid #22262a;border-radius:10px;padding:10px 12px;background:rgba(200,255,46,.04)">
+            <strong>Live Nym watch ledger (3/3 PASS, 0 leaks):</strong> <span class="mono">npm run watch</span> polls over Nym via 1-call <span class="mono">Multicall3.aggregate3</span> and appends a SHA-256 hash-chained ledger. Verified live on <span class="mono">0x0000...dead</span>: ticks <span class="mono">141167698</span> (<span class="mono">416c0c16568c...</span>) &rarr; <span class="mono">141167781</span> (<span class="mono">eaad6d51c4c1...</span>) &rarr; <span class="mono">141167838</span> (<span class="mono">6d1c25c4fe20...</span>). <a href="https://github.com/thesithunyein/shieldscan/blob/main/reports/watch-ledger.jsonl" target="_blank" rel="noopener" style="color:#c8ff2e;text-decoration:underline">View watch-ledger.jsonl</a> (<span class="mono">npm run verify:watch</span>).
           </div>
         </div>
       </div>

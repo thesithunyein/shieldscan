@@ -197,9 +197,14 @@ Released under the [MIT License](./LICENSE).
 ShieldScan also runs as a continuous Nym-routed wallet monitor agent. Each tick scans the target address using **1 batched `Multicall3.aggregate3` call for all 9 BEP-20 allowances** (vs 9 separate RPC round-trips) and appends a tamper-evident SHA-256 hash-chained entry to `reports/watch-ledger.jsonl`:
 
 ```bash
-node --experimental-strip-types src/watch.ts --wallet 0x000000000000000000000000000000000000dead --ticks 3 --interval 15
+node --experimental-strip-types src/watch.ts --wallet 0x000000000000000000000000000000000000dead --ticks 3 --interval 10
 npm run verify:watch
 ```
+
+Verified live 3-tick run ([`reports/watch-ledger.jsonl`](reports/watch-ledger.jsonl), `3/3 PASS`, `0` direct TCP leaks, `2.44s` IPR connect):
+- Tick 1/3: `bsc=141167698` `risk=0` `leaks=0` `hash=416c0c16568c...`
+- Tick 2/3: `bsc=141167781` `risk=0` `leaks=0` `hash=eaad6d51c4c1...`
+- Tick 3/3: `bsc=141167838` `risk=0` `leaks=0` `hash=6d1c25c4fe20...`
 
 ## Non-HTTPS Guard Boundary
 
