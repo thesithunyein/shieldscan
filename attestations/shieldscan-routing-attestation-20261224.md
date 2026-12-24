@@ -1,13 +1,13 @@
 # ShieldScan Routing Attestation Bundle (2026-12-24)
 
 - **Schema:** `shieldscan-routing-attestation/v1`
-- **Attestation Digest (SHA-256):** `e487ae9e56b1b88f46f9760fe3cbea420fa69ff46edc1975d9cf80ce47a42ea3`
+- **Attestation Digest (SHA-256):** `22f7e2c5ab3a2e078991e6ce8628edbc6c2f860c997722c3f7c13c337ce80d8f`
 - **Verdict:** `PASS`
 - **Source-IP Divergence:** Clearnet `116.206.122.xxx` vs Nym Exit `45.91.92.83` (`diverged: True`)
 - **Bypass Probes:** `5/5 BLOCKED`
 - **Direct OS TCP Socket Leaks:** `0`
 - **Mainnet Scan Wallet:** `0x000000000000000000000000000000000000dead` (`BSC block 141152531`, `opBNB block 219878090`, `risk 0/100`, `9/9` BEP-20 allowances)
-- **BSC Testnet Revoke Tx:** pending broadcast (`npm run revoke:testnet`)
+- **BSC Testnet Revoke Tx:** [`0x9fae8030f7c8408c6ba14896f4bbe11792e29f6fab6b3dd97e0336ce592bcee6`](https://testnet.bscscan.com/tx/0x9fae8030f7c8408c6ba14896f4bbe11792e29f6fab6b3dd97e0336ce592bcee6) (`nym-mixnet`, `directSocketLeaks: 0`)
 
 ## Source File SHA-256 Hashes
 

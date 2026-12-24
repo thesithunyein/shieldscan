@@ -212,3 +212,14 @@ Verified live 3-tick run ([`reports/watch-ledger.jsonl`](reports/watch-ledger.js
 - **WebSocket:** N/A (out of scope; no app-level WS client used).
 - **HTTPS RPC & Price API:** Routed strictly through `@nymproject/mix-fetch@3.1.2` (`forceTls: true`, `coverTraffic: true`, fail-closed).
 - **Browser Dashboard:** Enforced by CSP `connect-src 'none'` (`0` outbound runtime requests).
+
+## Live On-Chain Revoke over Nym (BSC Testnet)
+
+Real BEP-20 `approve(0x0000...dead, 0)` transaction signed locally and broadcast strictly over `@nymproject/mix-fetch` (`1.18s` IPR connect, `directSocketLeaks: 0`):
+
+- **Network:** BSC Testnet (chain `97`)
+- **From:** `0x65F4995264B82c172E2fb68E7Bf2aAA26357819F`
+- **Token (WBNB):** `0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd`
+- **Spender:** `0x000000000000000000000000000000000000dead`
+- **Tx Hash:** [`0x9fae8030f7c8408c6ba14896f4bbe11792e29f6fab6b3dd97e0336ce592bcee6`](https://testnet.bscscan.com/tx/0x9fae8030f7c8408c6ba14896f4bbe11792e29f6fab6b3dd97e0336ce592bcee6)
+- **Transport:** `nym-mixnet` (`0` direct TCP socket leaks)

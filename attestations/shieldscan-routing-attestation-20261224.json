@@ -255,11 +255,16 @@
     }
   },
   "bscTestnetRevoke": {
-    "status": "pending_broadcast",
+    "status": "broadcast_confirmed",
     "network": "BSC Testnet (chain 97)",
     "script": "src/revoke-testnet.ts",
-    "txHash": null,
-    "bscScanUrl": null
+    "from": "0x65F4995264B82c172E2fb68E7Bf2aAA26357819F",
+    "token": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+    "spender": "0x000000000000000000000000000000000000dead",
+    "txHash": "0x9fae8030f7c8408c6ba14896f4bbe11792e29f6fab6b3dd97e0336ce592bcee6",
+    "bscScanUrl": "https://testnet.bscscan.com/tx/0x9fae8030f7c8408c6ba14896f4bbe11792e29f6fab6b3dd97e0336ce592bcee6",
+    "transport": "nym-mixnet",
+    "directSocketLeaks": 0
   },
   "guardBoundary": {
     "httpsRpcAndApi": "routed via @nymproject/mix-fetch@3.1.2 (fail-closed, forceTls: true, coverTraffic: true)",
@@ -268,5 +273,5 @@
     "browserDashboard": "CSP connect-src 'none' (0 outbound runtime requests)",
     "multicall3AllowanceBatch": "1 aggregate3 call for 9 BEP-20 allowance reads (vs 9 sequential RPC calls)"
   },
-  "attestationDigestSha256": "262628bf19c76fd7458a55ef8e0db57981d1c89821cb1f6d2e936764d4e90e60"
+  "attestationDigestSha256": "ffd19660f67aff24b937f2bbddc8f273f4963c3622d26f98cf9848603b91a7c3"
 }
