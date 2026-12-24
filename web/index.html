@@ -4,8 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'none'; img-src 'self' data:;" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <title>ShieldScan | Private BNB & opBNB Approval Scanner over Nym</title>
   <style>
+    @font-face {
+      font-family: "DynaPuff";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: local("DynaPuff"), url("./fonts/DynaPuff-Variable.ttf") format("truetype");
+    }
     :root {
       --bg: #0b0c0d;
       --surface: #101214;
@@ -23,7 +31,7 @@
       --err-bg: rgba(255, 92, 92, 0.12);
       --warn: #f5b942;
       --warn-bg: rgba(245, 185, 66, 0.12);
-      --font: "GT Walsheim", "GT Walsheim Pro", "Plus Jakarta Sans", "DM Sans", "Inter", system-ui, -apple-system, sans-serif;
+      --font: "DynaPuff", system-ui, -apple-system, sans-serif;
       --mono: var(--font);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -526,14 +534,29 @@
         animation: none !important;
       }
     }
+
+    /* Variable DynaPuff across the entire app (400-700) */
+    *, *::before, *::after, body, h1, h2, h3, h4, strong, b, button, input, select, textarea, code, pre, table, th, td {
+      font-family: "DynaPuff", system-ui, -apple-system, sans-serif !important;
+    }
+    .hero h1, .ba-title, .hub-title, .sec-head h2 {
+      letter-spacing: -0.025em;
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="top-left">
       <a class="brand" href="#top">
-        <span class="brand-ico" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+        <span class="brand-ico" aria-hidden="true" style="border:none;background:transparent;padding:0;display:inline-flex;align-items:center">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="0.75" y="0.75" width="22.5" height="22.5" rx="6" fill="#101214" stroke="#262c33" stroke-width="1"/>
+            <path d="M5.8 9.8V6.4L12 4.1L18.2 6.4V9.8" stroke="#f3f5f6" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+            <path d="M5.8 14.2V14.7L12 19.9L18.2 14.7V14.2" stroke="#f3f5f6" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"/>
+            <line x1="4.4" y1="12" x2="9.9" y2="12" stroke="#6c737a" stroke-width="1.4" stroke-linecap="square"/>
+            <line x1="14.1" y1="12" x2="19.6" y2="12" stroke="#6c737a" stroke-width="1.4" stroke-linecap="square"/>
+            <rect x="10.2" y="10.2" width="3.6" height="3.6" transform="rotate(45 12 12)" fill="#c8ff2e"/>
+          </svg>
         </span>
         <span>shieldscan</span>
       </a>
@@ -628,7 +651,7 @@
           <circle cx="310" cy="225" r="3" fill="#525a61"/>
           <circle cx="182" cy="210" r="3" fill="#525a61"/>
           <!-- Subtle labels -->
-          <g font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="9.5" fill="#6c737a">
+          <g font-family="DynaPuff, system-ui, sans-serif" font-size="9.5" fill="#6c737a">
             <text x="38" y="54">browser</text>
             <text x="166" y="100" fill="#c8ff2e">nym-entry</text>
             <text x="255" y="58">mix-hop-2</text>
@@ -922,62 +945,107 @@
             <!-- Core node -->
             <circle cx="250" cy="250" r="56" fill="#101214" stroke="#2a3036" stroke-width="1.2"/>
             <circle cx="250" cy="250" r="46" fill="none" stroke="rgba(200,255,46,0.22)" stroke-width="1"/>
-            <circle cx="250" cy="238" r="7" fill="#c8ff2e"/>
-            <path d="M250 245 L258 258" stroke="#c8ff2e" stroke-width="2" stroke-linecap="round"/>
-            <text x="250" y="274" text-anchor="middle" fill="#8b939b" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="9.5" letter-spacing="1.4">NYM CORE</text>
+            <g transform="translate(226, 214) scale(2)" fill="none">
+              <path d="M5.8 9.8V6.4L12 4.1L18.2 6.4V9.8" stroke="#f3f5f6" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
+              <path d="M5.8 14.2V14.7L12 19.9L18.2 14.7V14.2" stroke="#f3f5f6" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
+              <line x1="4.4" y1="12" x2="9.9" y2="12" stroke="#6c737a" stroke-width="1.2" stroke-linecap="square"/>
+              <line x1="14.1" y1="12" x2="19.6" y2="12" stroke="#6c737a" stroke-width="1.2" stroke-linecap="square"/>
+              <rect x="10.2" y="10.2" width="3.6" height="3.6" transform="rotate(45 12 12)" fill="#c8ff2e"/>
+            </g>
+            <text x="250" y="271" text-anchor="middle" fill="#9aa1a8" font-family="DynaPuff, system-ui, sans-serif" font-size="9" font-weight="600" letter-spacing="1.5">NYM CORE</text>
 
-            <!-- Inner orbit nodes -->
+            <!-- Inner orbit nodes (crisp monochrome SVG line icons) -->
             <g>
-              <rect x="150" y="120" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
-              <text x="178" y="146" text-anchor="middle" fill="#d5dade" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">◈</text>
-              <text x="178" y="164" text-anchor="middle" fill="#7f878f" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">BSC RPC</text>
+              <rect x="150" y="120" width="56" height="56" rx="10" fill="#101214" stroke="#262c33"/>
+              <g transform="translate(169,131)" fill="none" stroke="#d5dade" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="9 1 17 5.5 9 10 1 5.5 9 1"/>
+                <polyline points="1 9.5 9 14 17 9.5"/>
+                <polyline points="1 13.5 9 18 17 13.5"/>
+              </g>
+              <text x="178" y="167" text-anchor="middle" fill="#7f878f" font-family="DynaPuff, system-ui, sans-serif" font-size="8.2" letter-spacing="0.7">BSC RPC</text>
             </g>
             <g>
-              <rect x="294" y="120" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
-              <text x="322" y="146" text-anchor="middle" fill="#d5dade" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">⬡</text>
-              <text x="322" y="164" text-anchor="middle" fill="#7f878f" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">OPBNB</text>
+              <rect x="294" y="120" width="56" height="56" rx="10" fill="#101214" stroke="#262c33"/>
+              <g transform="translate(313,131)" fill="none" stroke="#d5dade" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 1.5l6.5 3.75v7.5L9 16.5l-6.5-3.75v-7.5L9 1.5z"/>
+                <polyline points="2.5 5.25 9 9 15.5 5.25"/>
+                <line x1="9" y1="9" x2="9" y2="16.5"/>
+              </g>
+              <text x="322" y="167" text-anchor="middle" fill="#7f878f" font-family="DynaPuff, system-ui, sans-serif" font-size="8.2" letter-spacing="0.7">OPBNB</text>
             </g>
             <g>
-              <rect x="136" y="304" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
-              <text x="164" y="330" text-anchor="middle" fill="#d5dade" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">⊞</text>
-              <text x="164" y="348" text-anchor="middle" fill="#7f878f" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.6">MULTICALL</text>
+              <rect x="136" y="304" width="56" height="56" rx="10" fill="#101214" stroke="#262c33"/>
+              <g transform="translate(155,315)" fill="none" stroke="#d5dade" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1.5" y="1.5" width="6" height="6" rx="1.2"/>
+                <rect x="10.5" y="1.5" width="6" height="6" rx="1.2"/>
+                <rect x="1.5" y="10.5" width="6" height="6" rx="1.2"/>
+                <rect x="10.5" y="10.5" width="6" height="6" rx="1.2"/>
+              </g>
+              <text x="164" y="351" text-anchor="middle" fill="#7f878f" font-family="DynaPuff, system-ui, sans-serif" font-size="7.8" letter-spacing="0.5">MULTICALL</text>
             </g>
             <g>
-              <rect x="308" y="304" width="56" height="56" rx="10" fill="#101214" stroke="#23282e"/>
-              <text x="336" y="330" text-anchor="middle" fill="#d5dade" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">◎</text>
-              <text x="336" y="348" text-anchor="middle" fill="#7f878f" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.6">EIP-1967</text>
+              <rect x="308" y="304" width="56" height="56" rx="10" fill="#101214" stroke="#262c33"/>
+              <g transform="translate(327,315)" fill="none" stroke="#d5dade" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="9" r="7"/>
+                <circle cx="9" cy="9" r="3.2"/>
+                <circle cx="9" cy="9" r="0.8" fill="#c8ff2e" stroke="none"/>
+              </g>
+              <text x="336" y="351" text-anchor="middle" fill="#7f878f" font-family="DynaPuff, system-ui, sans-serif" font-size="7.8" letter-spacing="0.5">EIP-1967</text>
             </g>
 
-            <!-- Outer orbit nodes -->
+            <!-- Outer orbit nodes (crisp monochrome SVG line icons) -->
             <g>
-              <circle cx="250" cy="44" r="26" fill="#101214" stroke="#1e2226"/>
-              <text x="250" y="48" text-anchor="middle" fill="#8b939b" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="12">🛡</text>
-              <text x="250" y="84" text-anchor="middle" fill="#6c737a" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="9" letter-spacing="0.9">MIX-FETCH</text>
+              <circle cx="250" cy="44" r="24" fill="#101214" stroke="#23282e"/>
+              <g transform="translate(241,35)" fill="none" stroke="#9aa1a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 1.5l6 2.5v4.5c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V4l6-2.5z"/>
+                <polyline points="6.5 9 8.2 10.7 11.8 7"/>
+              </g>
+              <text x="250" y="82" text-anchor="middle" fill="#6c737a" font-family="DynaPuff, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">MIX-FETCH</text>
             </g>
             <g>
-              <circle cx="430" cy="154" r="24" fill="#101214" stroke="#1e2226"/>
-              <text x="430" y="158" text-anchor="middle" fill="#8b939b" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">⇄</text>
-              <text x="430" y="191" text-anchor="middle" fill="#6c737a" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">REVOKE TX</text>
+              <circle cx="430" cy="154" r="24" fill="#101214" stroke="#23282e"/>
+              <g transform="translate(421,145)" fill="none" stroke="#9aa1a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="12.5 2.5 16 6 12.5 9.5"/>
+                <line x1="2" y1="6" x2="16" y2="6"/>
+                <polyline points="5.5 15.5 2 12 5.5 8.5"/>
+                <line x1="2" y1="12" x2="16" y2="12"/>
+              </g>
+              <text x="430" y="191" text-anchor="middle" fill="#6c737a" font-family="DynaPuff, system-ui, sans-serif" font-size="8.2" letter-spacing="0.7">REVOKE TX</text>
             </g>
             <g>
-              <circle cx="448" cy="288" r="24" fill="#101214" stroke="#1e2226"/>
-              <text x="448" y="292" text-anchor="middle" fill="#8b939b" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">$</text>
-              <text x="448" y="325" text-anchor="middle" fill="#6c737a" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">DEFILLAMA</text>
+              <circle cx="448" cy="288" r="24" fill="#101214" stroke="#23282e"/>
+              <g transform="translate(439,279)" fill="none" stroke="#9aa1a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="9" y1="1.5" x2="9" y2="16.5"/>
+                <path d="M12.5 4.8H7.2a2.4 2.4 0 0 0 0 4.8h3.6a2.4 2.4 0 0 1 0 4.8H5"/>
+              </g>
+              <text x="448" y="325" text-anchor="middle" fill="#6c737a" font-family="DynaPuff, system-ui, sans-serif" font-size="8.2" letter-spacing="0.7">DEFILLAMA</text>
             </g>
             <g>
-              <circle cx="250" cy="442" r="24" fill="#101214" stroke="#1e2226"/>
-              <text x="250" y="446" text-anchor="middle" fill="#8b939b" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">≡</text>
-              <text x="250" y="479" text-anchor="middle" fill="#6c737a" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">REPORT.MD</text>
+              <circle cx="250" cy="442" r="24" fill="#101214" stroke="#23282e"/>
+              <g transform="translate(241,433)" fill="none" stroke="#9aa1a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.5 1.5H4.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5V6l-4.5-4.5z"/>
+                <polyline points="10.5 1.5 10.5 6 15 6"/>
+                <line x1="6" y1="10" x2="12" y2="10"/>
+                <line x1="6" y1="13" x2="10" y2="13"/>
+              </g>
+              <text x="250" y="479" text-anchor="middle" fill="#6c737a" font-family="DynaPuff, system-ui, sans-serif" font-size="8.2" letter-spacing="0.7">REPORT.MD</text>
             </g>
             <g>
-              <circle cx="52" cy="288" r="24" fill="#101214" stroke="#1e2226"/>
-              <text x="52" y="292" text-anchor="middle" fill="#8b939b" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">⊘</text>
-              <text x="52" y="325" text-anchor="middle" fill="#6c737a" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">CSP GUARD</text>
+              <circle cx="52" cy="288" r="24" fill="#101214" stroke="#23282e"/>
+              <g transform="translate(43,279)" fill="none" stroke="#9aa1a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="8" width="12" height="8" rx="1.6"/>
+                <path d="M5.5 8V5.5a3.5 3.5 0 0 1 7 0V8"/>
+              </g>
+              <text x="52" y="325" text-anchor="middle" fill="#6c737a" font-family="DynaPuff, system-ui, sans-serif" font-size="8.2" letter-spacing="0.7">CSP GUARD</text>
             </g>
             <g>
-              <circle cx="72" cy="154" r="24" fill="#101214" stroke="#1e2226"/>
-              <text x="72" y="158" text-anchor="middle" fill="#8b939b" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="11">⊕</text>
-              <text x="72" y="191" text-anchor="middle" fill="#6c737a" font-family="GT Walsheim, Plus Jakarta Sans, DM Sans, Inter, system-ui, sans-serif" font-size="8.5" letter-spacing="0.8">IP ECHO</text>
+              <circle cx="72" cy="154" r="24" fill="#101214" stroke="#23282e"/>
+              <g transform="translate(63,145)" fill="none" stroke="#9aa1a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="9" r="7"/>
+                <ellipse cx="9" cy="9" rx="3.2" ry="7"/>
+                <line x1="2" y1="9" x2="16" y2="9"/>
+              </g>
+              <text x="72" y="191" text-anchor="middle" fill="#6c737a" font-family="DynaPuff, system-ui, sans-serif" font-size="8.2" letter-spacing="0.7">IP ECHO</text>
             </g>
           </svg>
         </div>
