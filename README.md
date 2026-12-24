@@ -191,3 +191,19 @@ This project follows the [Contributor Covenant Code of Conduct](./CODE_OF_CONDUC
 ## License
 
 Released under the [MIT License](./LICENSE).
+
+## Agent Watch Mode (Hash-Chained Ledger)
+
+ShieldScan also runs as a continuous Nym-routed wallet monitor agent. Each tick scans the target address using **1 batched `Multicall3.aggregate3` call for all 9 BEP-20 allowances** (vs 9 separate RPC round-trips) and appends a tamper-evident SHA-256 hash-chained entry to `reports/watch-ledger.jsonl`:
+
+```bash
+node --experimental-strip-types src/watch.ts --wallet 0x000000000000000000000000000000000000dead --ticks 3 --interval 15
+npm run verify:watch
+```
+
+## Non-HTTPS Guard Boundary
+
+- **DNS (DoH/UDP):** N/A (out of scope; no custom DNS resolver used).
+- **WebSocket:** N/A (out of scope; no app-level WS client used).
+- **HTTPS RPC & Price API:** Routed strictly through `@nymproject/mix-fetch@3.1.2` (`forceTls: true`, `coverTraffic: true`, fail-closed).
+- **Browser Dashboard:** Enforced by CSP `connect-src 'none'` (`0` outbound runtime requests).

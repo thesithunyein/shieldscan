@@ -12,7 +12,9 @@
     "report:live": "node --experimental-strip-types src/cli.ts report --samples 5 --allow-direct-baseline --redact-clearnet-ip",
     "verify:bypass": "node --experimental-strip-types src/cli.ts bypass",
     "revoke:testnet": "node --experimental-strip-types src/cli.ts revoke-testnet",
-    "verify:attestation": "node --experimental-strip-types src/verify-attestation.ts"
+    "verify:attestation": "node --experimental-strip-types src/verify-attestation.ts",
+    "watch": "node --experimental-strip-types src/watch.ts",
+    "verify:watch": "node --experimental-strip-types src/verify-watch.ts"
   },
   "dependencies": {
     "@nymproject/mix-fetch": "3.1.2",

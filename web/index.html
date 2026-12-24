@@ -784,6 +784,9 @@
           <div class="sub" style="margin-top:6px;font-size:12px">
             <strong>BNB Multicall3 batching:</strong> <span class="mono">src/scanner.ts</span> batches all 9 BEP-20 <span class="mono">allowance()</span> reads into <strong>1</strong> <span class="mono">aggregate3</span> call instead of 9 separate RPC round-trips over Nym.
           </div>
+          <div class="sub" style="margin-top:6px;font-size:12px">
+            <strong>Agent watch mode:</strong> <span class="mono">npm run watch -- --wallet 0x... --ticks 3</span> polls over Nym using the 1-call <span class="mono">Multicall3.aggregate3</span> scanner and appends a SHA-256 hash-chained ledger (<span class="mono">reports/watch-ledger.jsonl</span>), verified offline via <span class="mono">npm run verify:watch</span>.
+          </div>
         </div>
       </div>
 
